@@ -54,9 +54,9 @@ modules:
         filename: avash.deb
         only-arches:
           - x86_64
-        url: https://github.com/AdrienAvalon/avash/releases/download/v0.13.1/Avash_0.13.1_amd64.deb
-        sha256: 73fed8cfb7c1d006e3e274d2223d85b9d073526ee3c18254ab17b04a7e53e4da
-        size: 16430938
+        url: https://github.com/AdrienAvalon/avash/releases/download/v0.18.1/Avash_0.18.1_amd64.deb
+        sha256: 392da5d67d5bfe86461226765eacd3459e9d8e61e33cb176658bbb4e4696769a
+        size: 17773812
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

@@ -65,9 +65,9 @@ modules:
         filename: dbx.deb
         only-arches:
           - x86_64
-        url: https://dl.dbxio.com/releases/v0.6.27/DBX_0.6.27_amd64.deb
-        sha256: 0ce1e49147a358d9d6d1327e0408fe62ed32bd4766066b0766eafe479c5bef37
-        size: 40998356
+        url: https://github.com/t8y2/dbx/releases/download/v0.6.76/DBX_0.6.76-beta.20261128.1_amd64.deb
+        sha256: 324dce8f3722167114e461f7323e66302ade1856c7102bdbd82594217ca599f9
+        size: 51034090
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
