@@ -46,9 +46,9 @@ modules:
         filename: sqlkit.deb
         only-arches:
           - x86_64
-        url: https://github.com/geek-fun/sqlkit/releases/download/v0.8.8/SqlKit_0.8.8_amd64.deb
-        sha256: 7871c410901890beb48eabfbdee56fbac47f912b10955eaea00937076d1b356d
-        size: 24799818
+        url: https://github.com/geek-fun/sqlkit/releases/download/v1.0.5/SqlKit_1.0.5_amd64.deb
+        sha256: bbe9556576b7b33b4e4377e69c309cd3d9f5b833d56720e868a8bbff0f39ea08
+        size: 27716598
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
