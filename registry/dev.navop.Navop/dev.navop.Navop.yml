@@ -80,9 +80,9 @@ modules:
         filename: navop.deb
         only-arches:
           - x86_64
-        url: https://github.com/feigeCode/navop/releases/download/v0.19.4/navop_0.19.4_amd64.deb
-        sha256: 0af852648918f7e329d4fc5a7948ac7753fcaa721693ab51a284a93f8b8a48e0
-        size: 44516796
+        url: https://github.com/feigeCode/navop/releases/download/v0.26.2/navop_0.26.2_amd64.deb
+        sha256: 009efd80658972c07f255181874e0e57593fa6d5fd41fba20ba03f97e9c539ef
+        size: 60732144
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
