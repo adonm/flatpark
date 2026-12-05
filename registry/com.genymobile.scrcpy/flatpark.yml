@@ -1,0 +1,23 @@
+id: com.genymobile.scrcpy
+name: scrcpy
+summary: Display and control your Android device
+website: https://github.com/Genymobile/scrcpy
+source_url: https://github.com/Genymobile/scrcpy
+build:
+  manifest: com.genymobile.scrcpy.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64]
+catalog:
+  category: Utility
+  tags: [Android, Mirroring, USB, Recording]
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --device=all
+      reason: >-
+        ADB and libusb talk to your Android phone over USB, for mirroring and
+        OTG keyboard and mouse input; Flatpak has no narrower grant for USB
+        devices. It also opens webcams and other devices.

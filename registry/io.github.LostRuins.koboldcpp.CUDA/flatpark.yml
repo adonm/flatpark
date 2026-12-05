@@ -1,0 +1,23 @@
+id: io.github.LostRuins.koboldcpp.CUDA
+name: KoboldCpp (CUDA)
+summary: Run local AI models with NVIDIA CUDA
+website: https://github.com/LostRuins/koboldcpp
+source_url: https://github.com/LostRuins/koboldcpp
+build:
+  manifest: io.github.LostRuins.koboldcpp.CUDA.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64]
+catalog:
+  category: AI
+  tags: [AI, LLM, Chat, CUDA]
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --device=all
+      reason: >-
+        Runs models on an NVIDIA GPU with CUDA, which needs the NVIDIA device
+        nodes beyond the plain GPU grant. It also exposes every other device
+        node, cameras and USB devices included.

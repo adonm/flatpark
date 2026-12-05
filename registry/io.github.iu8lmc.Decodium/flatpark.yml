@@ -9,7 +9,7 @@ build:
   mode: extra-data
 catalog:
   category: Science
-  upstream_approved: false
+  upstream_approved: true
   tags:
     - HamRadio
     - FT8
@@ -20,9 +20,9 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions:
-    # Rig control: Hamlib keys the transmitter (CAT and PTT) over USB serial
-    # ports, and RTL-SDR receivers are raw USB devices. There is no narrower
-    # --device for either; without it the app can decode but not transmit.
-    - --device=all
+    - permission: --device=all
+      reason: >-
+        Rig control: Hamlib keys the transmitter over USB serial ports, and RTL-
+        SDR receivers are raw USB devices; without it the app can decode but not
+        transmit. It also exposes cameras and every other device node.

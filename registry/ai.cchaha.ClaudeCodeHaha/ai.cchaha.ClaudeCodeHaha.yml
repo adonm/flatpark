@@ -1,5 +1,6 @@
 id: ai.cchaha.ClaudeCodeHaha
-runtime: org.freedesktop.Platform
+# The SDK provides Git and development tools to agent sessions in the sandbox.
+runtime: org.freedesktop.Sdk
 runtime-version: "26.08"
 sdk: org.freedesktop.Sdk
 # Electron app: use the Electron base app, which ships zypak. zypak redirects
@@ -17,7 +18,7 @@ finish-args:
   # Electron (Chromium) agent workbench. The prebuilt build bundles Chromium,
   # its own ffmpeg/ANGLE/Vulkan, the agent CLI engine and a ripgrep binary; the
   # GTK3, NSS, CUPS, ATK, ALSA, dbus, gbm and X11 stacks it links come from
-  # org.freedesktop.Platform 26.08 — verified against the binary's NEEDED set,
+  # org.freedesktop.Sdk 26.08 — verified against the binary's NEEDED set,
   # 0 missing.
   - --share=ipc
   # Talks to the model providers over HTTPS, and to a local endpoint over the
@@ -65,9 +66,16 @@ modules:
         filename: cc-haha.deb
         only-arches:
           - x86_64
-        url: https://github.com/NanmiCoder/cc-haha/releases/download/v0.6.7/Claude-Code-Haha-0.6.7-linux-amd64.deb
-        sha256: 856cf6431c2ccca6f2014456bf6c9c6910fbe233d15660d3301eedf66454ac7b
-        size: 237474300
+        url: https://github.com/NanmiCoder/cc-haha/releases/download/v0.9.3/Claude-Code-Haha-0.9.3-Linux-x64.deb
+        sha256: 0bbc8bc05a9427b904b583cfb18f497bcad042e81cab3326cbaf6e709ef00712
+        size: 255709676
+      - type: extra-data
+        filename: cc-haha.deb
+        only-arches:
+          - aarch64
+        url: https://github.com/NanmiCoder/cc-haha/releases/download/v0.9.3/Claude-Code-Haha-0.9.3-Linux-arm64.deb
+        sha256: 686b567419930860db97aa8c2e32f82430c99a5c9d03dc10ffa7d488d56bba55
+        size: 244688556
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

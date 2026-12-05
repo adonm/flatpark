@@ -1,0 +1,29 @@
+id: com.google.AndroidPlatformTools
+name: Android SDK Platform Tools
+summary: Debug Android devices with adb and fastboot
+website: https://developer.android.com/tools/releases/platform-tools
+source_url: https://developer.android.com/tools/releases/platform-tools
+build:
+  manifest: com.google.AndroidPlatformTools.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64]
+catalog:
+  interface: cli
+  category: Development
+  tags: [Android, ADB, Fastboot, USB, Terminal]
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: true
+  dangerous_permissions:
+    # docs/packagers/solutions/command-line-tools.md
+    - permission: --filesystem=home
+      reason: >-
+        adb and fastboot take APKs, images and transfer targets as paths on the
+        command line, with no file chooser, and keep their keys in ~/.android,
+        shared with a host adb. Read-write access to your whole home folder.
+    - permission: --device=all
+      reason: >-
+        adb and fastboot talk to your Android device over USB; Flatpak has no
+        narrower grant for USB devices. It also opens webcams and other devices.

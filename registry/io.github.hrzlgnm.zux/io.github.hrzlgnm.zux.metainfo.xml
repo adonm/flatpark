@@ -21,6 +21,7 @@
       <li>Filtering by query, group toggling via the legend, live physics controls and SVG export.</li>
     </ul>
     <p>Permissions: the sandbox shares the host network namespace (--share=network) because that is the app's whole purpose — mDNS service discovery is multicast UDP on 224.0.0.251:5353, which can only reach the host network. Beyond that the package is deliberately narrow: it has no filesystem access — files are written only through the file dialog — and there is no tray icon. The app keeps its own settings under the per-app data directory, which Flatpak redirects into ~/.var/app/io.github.hrzlgnm.zux. Nothing else needs opting into via <code>flatpak override</code>.</p>
+    <p>This package sets <code>WEBKIT_DISABLE_DMABUF_RENDERER=1</code>, which avoids a blank window on some GPUs but takes a slower rendering path. To try the faster one: <code>flatpak override --user --env=WEBKIT_DISABLE_DMABUF_RENDERER=0 io.github.hrzlgnm.zux</code>. To go back: <code>flatpak override --user --reset io.github.hrzlgnm.zux</code>.</p>
   </description>
   <content_rating type="oars-1.1" />
   <categories>
@@ -50,6 +51,60 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.25.0" date="2026-12-04">
+      <description></description>
+    </release>
+    <release version="1.24.1" date="2026-12-03">
+      <description></description>
+    </release>
+    <release version="1.24.0" date="2026-11-19">
+      <description></description>
+    </release>
+    <release version="1.23.2" date="2026-11-17">
+      <description></description>
+    </release>
+    <release version="1.23.1" date="2026-11-10">
+      <description></description>
+    </release>
+    <release version="1.23.0" date="2026-11-05">
+      <description></description>
+    </release>
+    <release version="1.21.9" date="2026-11-04">
+      <description></description>
+    </release>
+    <release version="1.21.8" date="2026-11-02">
+      <description></description>
+    </release>
+    <release version="1.21.7" date="2026-10-28">
+      <description></description>
+    </release>
+    <release version="1.21.6" date="2026-10-24">
+      <description></description>
+    </release>
+    <release version="1.21.5" date="2026-10-21">
+      <description></description>
+    </release>
+    <release version="1.21.4" date="2026-10-19">
+      <description></description>
+    </release>
+    <release version="1.21.3" date="2026-10-15">
+      <description></description>
+    </release>
+    <release version="1.21.2" date="2026-10-11">
+      <description></description>
+    </release>
+    <release version="1.21.1" date="2026-10-08">
+      <description></description>
+    </release>
+    <release version="1.21.0" date="2026-10-06">
+      <description></description>
+    </release>
+    <release version="1.20.2" date="2026-10-05">
+      <description></description>
+    </release>
+    <release version="1.20.1" date="2026-10-04">
+      <description></description>
+    </release>
     <release version="1.19.1" date="2026-09-22">
       <description></description>
     </release>

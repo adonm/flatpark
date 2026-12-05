@@ -1,0 +1,60 @@
+id: io.github.Antux912012.Imladris
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: imladris
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # Native IPC, Wayland and X11 fallback display, DRI GPU acceleration
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  # Network access for AI models, Shiny live server, and package installations
+  - --share=network
+  # An optional system-wide config, read-only, as upstream's manifest. /etc is
+  # reserved by Flatpak, so this grant only matches upstream; the sandbox's
+  # /etc is the runtime's.
+  - --filesystem=/etc/imladris:ro
+  # Projects live anywhere under home.
+  - --filesystem=home
+  # WebKitGTK's DMABUF renderer can render a blank/frozen window under certain
+  # GPU drivers inside a Flatpak container sandbox; disable DMABUF by default for safety.
+  - --env=WEBKIT_DISABLE_DMABUF_RENDERER=1
+  # FLATPARK_DROP: The wrapper sets PATH for the /app/extra layout instead.
+  # - --env=PATH=/app/bin:/app/toolchain/bin:/usr/bin
+modules:
+  - name: imladris
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 imladris-wrapper /app/bin/imladris
+      - install -Dm644 io.github.Antux912012.Imladris.desktop /app/share/applications/io.github.Antux912012.Imladris.desktop
+      - install -Dm644 io.github.Antux912012.Imladris.metainfo.xml /app/share/metainfo/io.github.Antux912012.Imladris.metainfo.xml
+      - install -Dm644 io.github.Antux912012.Imladris.png /app/share/icons/hicolor/512x512/apps/io.github.Antux912012.Imladris.png
+      - install -Dm644 io.github.Antux912012.Imladris.gschema.xml /app/share/glib-2.0/schemas/io.github.Antux912012.Imladris.gschema.xml
+      - glib-compile-schemas /app/share/glib-2.0/schemas
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: imladris-flatpak.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/Antux912012/imladris/releases/download/v0.46.3/io.github.Antux912012.Imladris-flatpak-x86_64.tar.gz
+        sha256: 8b21ccb6377385c2b0549148fe4cc543e20262d2b1dbec028d158fcb4e07a20e
+        size: 2933178
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: imladris-wrapper
+      - type: file
+        path: io.github.Antux912012.Imladris.desktop
+      - type: file
+        path: io.github.Antux912012.Imladris.metainfo.xml
+      - type: file
+        path: io.github.Antux912012.Imladris.png
+      - type: file
+        path: io.github.Antux912012.Imladris.gschema.xml

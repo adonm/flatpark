@@ -1,0 +1,76 @@
+id: io.github.bherbruck.SolidCraft
+# FlatPark uses the author's GitHub namespace. The binary uses
+# io.tangencylabs.solidcraft as its window class. Finish-args follow
+# packaging/linux/flatpak/ in tangency-labs/solidcraft. The binaries need glibc
+# and dlopen libwayland, libX11, xkbcommon and Vulkan from the runtime.
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: solidcraft
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # Native Rust/egui app on winit. Wayland first; X11 only when no compositor
+  # is running.
+  - --socket=wayland
+  - --socket=fallback-x11
+  # X11 shared memory (MIT-SHM) for the X11 fallback.
+  - --share=ipc
+  # wgpu viewport (Vulkan, or GL as a fallback).
+  - --device=dri
+  # Open/Save go through the file-chooser portal. Documents is granted so a
+  # design passed by path keeps working.
+  - --filesystem=xdg-documents
+  # 3D mouse: since 0.15 SolidCraft reads spacenavd's socket when the daemon
+  # runs (upstream #1146). The sandbox has no hidraw, so this is the only route.
+  - --filesystem=/run/spnav.sock
+  # Deliberately not granted:
+  #   --share=network          -> the optional --control server listens on
+  #                               127.0.0.1 inside the sandbox; the metainfo
+  #                               documents the override that exposes it
+  #   --filesystem=home / host -> everything else goes through the portal
+modules:
+  - name: solidcraft
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 solidcraft-wrapper /app/bin/solidcraft
+      - install -Dm755 solidcraft-cli-wrapper /app/bin/solidcraft-cli
+      # Pre-0.5 command name, kept so existing MCP/CLI setups keep working.
+      - ln -s solidcraft-cli /app/bin/solvecraft-cli
+      - install -Dm644 io.github.bherbruck.SolidCraft.desktop /app/share/applications/io.github.bherbruck.SolidCraft.desktop
+      - install -Dm644 io.github.bherbruck.SolidCraft.metainfo.xml /app/share/metainfo/io.github.bherbruck.SolidCraft.metainfo.xml
+      - install -Dm644 io.github.bherbruck.SolidCraft.mime.xml /app/share/mime/packages/io.github.bherbruck.SolidCraft.xml
+      - install -Dm644 io.github.bherbruck.SolidCraft.png /app/share/icons/hicolor/512x512/apps/io.github.bherbruck.SolidCraft.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: solidcraft.deb
+        only-arches:
+          - x86_64
+        url: https://github.com/tangency-labs/solidcraft/releases/download/v0.55.0/solidcraft-0.55.0-linux-x86_64.deb
+        sha256: e96405c44c2b00ad2c9acc66ef85d0610e53a9ad1c1a2b4926fc63c2c889d1c0
+        size: 151991326
+      - type: extra-data
+        filename: solidcraft.deb
+        only-arches:
+          - aarch64
+        url: https://github.com/tangency-labs/solidcraft/releases/download/v0.55.0/solidcraft-0.55.0-linux-aarch64.deb
+        sha256: ccd15eb468339dae4fe124abeaa187538ca17cf0c647dfa43044314c1b9a4d50
+        size: 130817694
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: solidcraft-wrapper
+      - type: file
+        path: solidcraft-cli-wrapper
+      - type: file
+        path: io.github.bherbruck.SolidCraft.desktop
+      - type: file
+        path: io.github.bherbruck.SolidCraft.metainfo.xml
+      - type: file
+        path: io.github.bherbruck.SolidCraft.mime.xml
+      - type: file
+        path: io.github.bherbruck.SolidCraft.png

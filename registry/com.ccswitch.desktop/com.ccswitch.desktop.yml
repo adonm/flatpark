@@ -18,16 +18,19 @@ finish-args:
   # System tray (Tauri tray-icon).
   - --talk-name=org.kde.StatusNotifierWatcher
   - --filesystem=xdg-run/tray-icon:create
-  # Core function: read/write the live CLI configs. The only default grant is
-  # cc-switch's own data dir; every managed tool (Claude, Codex, Gemini, ...)
-  # is granted by the user with `flatpak override` (commands in the app
-  # description). Never expose a bare config file as a single-file
-  # --filesystem grant: it becomes a bind mount, and cc-switch updates configs
-  # by write-temp-then-rename, which cannot replace a mount point (rename(2)
-  # EBUSY). Tools with a directory get the directory; tools with a bare config
-  # file get the file's parent directory — for ~/.claude.json that parent is
-  # $HOME itself, hence Claude Code users grant --filesystem=home.
-  - --filesystem=~/.cc-switch:create
+  # Core function: read/write the live configs of every AI tool cc-switch
+  # manages (Claude Code, Codex, Gemini CLI, OpenCode, OpenClaw, ...). They
+  # live in ~/.<tool>, ~/.config/<tool> and bare files such as ~/.claude.json,
+  # and upstream adds tools quickly, so a per-tool grant list always falls
+  # behind. These configs may hold provider keys and OAuth tokens. A bare file
+  # must never be granted on its own: it becomes a bind mount, and cc-switch's
+  # write-temp-then-rename cannot replace a mount point (rename(2) EBUSY).
+  - --filesystem=home
+  # "Launch at login" writes ~/.config/autostart/CC Switch.desktop with the
+  # in-sandbox executable path, which the host cannot run.
+  # FLATPARK_ADD: Upstream leaves autostart writable; an entry with the
+  # in-sandbox path would not run on the host.
+  - --nofilesystem=xdg-config/autostart
 modules:
   # The Tauri tray-icon dlopen-s libayatana-appindicator at startup and PANICS if
   # it is missing — and the GNOME runtime does not ship it, so the app cannot
@@ -43,8 +46,8 @@ modules:
       - cp -a ./. /app/
     sources:
       - type: archive
-        url: https://github.com/flatpark/prebuilt/releases/download/ayatana-v2/ayatana-stack-ayatana-v2-gnome-51-x86_64.tar.xz
-        sha256: 1051a537f22d335eb79557b8c5a610a12c326712dac74032de8e76e78b876fdc
+        url: https://github.com/flatpark/prebuilt/releases/download/ayatana-v3/ayatana-stack-ayatana-v3-gnome-51-x86_64.tar.xz
+        sha256: 21b02738793af6cd8d3355a1c5008697096b3000c9d2a4d7dfdbc43375a70056
   - name: cc-switch
     buildsystem: simple
     build-commands:
@@ -59,9 +62,9 @@ modules:
         filename: cc-switch.deb
         only-arches:
           - x86_64
-        url: https://github.com/farion1231/cc-switch/releases/download/v3.20.4/CC-Switch-v3.20.4-Linux-x86_64.deb
-        sha256: 434557d3ae08b792c8138c5508f104e799f36d2ced563fb94b3a86ffbb250801
-        size: 13746960
+        url: https://github.com/farion1231/cc-switch/releases/download/v4.0.48/CC-Switch-v4.0.48-Linux-x86_64.deb
+        sha256: 16a3b5bcaf83c2536cacb25311f5956622f26c822f7a925ce2ea37ee76d7042b
+        size: 22689448
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

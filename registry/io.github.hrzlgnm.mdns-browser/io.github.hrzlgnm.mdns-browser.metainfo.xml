@@ -20,6 +20,7 @@
       <li>Rescan on demand and watch services appear and disappear in real time.</li>
     </ul>
     <p>Permissions: the sandbox shares the host network namespace (--share=network) because that is the app's whole purpose — mDNS service discovery is multicast UDP on 224.0.0.251:5353, which can only reach the host network. Beyond that the package is deliberately narrow: it has no filesystem access at all, since the app only reads the network and never touches your files, and there is no tray icon. The app keeps its own settings under the per-app data directory, which Flatpak redirects into ~/.var/app/io.github.hrzlgnm.mdns-browser. Nothing else needs opting into via <code>flatpak override</code>.</p>
+    <p>If the window stays blank or black on your GPU, turn off WebKit's GPU renderer: <code>flatpak override --user --env=WEBKIT_DISABLE_DMABUF_RENDERER=1 io.github.hrzlgnm.mdns-browser</code>. To go back: <code>flatpak override --user --reset io.github.hrzlgnm.mdns-browser</code>.</p>
   </description>
   <content_rating type="oars-1.1" />
   <categories>
@@ -56,6 +57,63 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.11.1" date="2026-12-05">
+      <description></description>
+    </release>
+    <release version="2.11.0" date="2026-12-04">
+      <description></description>
+    </release>
+    <release version="2.10.1" date="2026-12-03">
+      <description></description>
+    </release>
+    <release version="2.10.0" date="2026-11-19">
+      <description></description>
+    </release>
+    <release version="2.9.13" date="2026-11-18">
+      <description></description>
+    </release>
+    <release version="2.9.11" date="2026-11-10">
+      <description></description>
+    </release>
+    <release version="2.9.10" date="2026-11-04">
+      <description></description>
+    </release>
+    <release version="2.9.9" date="2026-11-02">
+      <description></description>
+    </release>
+    <release version="2.9.8" date="2026-11-01">
+      <description></description>
+    </release>
+    <release version="2.9.7" date="2026-10-28">
+      <description></description>
+    </release>
+    <release version="2.9.5" date="2026-10-24">
+      <description></description>
+    </release>
+    <release version="2.9.4" date="2026-10-21">
+      <description></description>
+    </release>
+    <release version="2.9.3" date="2026-10-19">
+      <description></description>
+    </release>
+    <release version="2.9.2" date="2026-10-15">
+      <description></description>
+    </release>
+    <release version="2.9.1" date="2026-10-11">
+      <description></description>
+    </release>
+    <release version="2.9.0" date="2026-10-08">
+      <description></description>
+    </release>
+    <release version="2.8.2" date="2026-10-05">
+      <description></description>
+    </release>
+    <release version="2.7.0" date="2026-10-05">
+      <description></description>
+    </release>
+    <release version="2.6.1" date="2026-10-04">
+      <description></description>
+    </release>
     <release version="2.5.3" date="2026-09-22">
       <description></description>
     </release>

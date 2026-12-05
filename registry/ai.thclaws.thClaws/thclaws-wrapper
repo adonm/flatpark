@@ -3,7 +3,7 @@ set -eu
 
 # /app/extra/thclaws/thclaws is the upstream single-binary build staged by
 # apply_extra. It is a Tauri-style WebKitGTK application and links only against
-# libraries org.gnome.Platform 50 provides (webkit2gtk-4.1, javascriptcoregtk,
+# libraries org.gnome.Sdk 51 provides (webkit2gtk-4.1, javascriptcoregtk,
 # gtk-3, gdk-3, libsoup-3, cairo, gdk-pixbuf, glib/gio/gobject, wayland-client,
 # dbus-1).
 #
@@ -15,10 +15,6 @@ set -eu
 # Flatpak redirects the XDG base directories into the per-app data dir, so
 # settings, sessions and the knowledge base under ~/.config/thclaws and
 # ~/.local/share/thclaws stay inside the sandbox.
-
-# WebKitGTK's DMABUF renderer paints a blank window under many drivers inside
-# the Flatpak sandbox; the compositing path is the reliable default here.
-export WEBKIT_DISABLE_DMABUF_RENDERER=1
 
 # thClaws looks along PATH for other copies of itself and reports the ones it
 # finds. /app/bin holds only this wrapper (named `thclaws` so that `flatpak run

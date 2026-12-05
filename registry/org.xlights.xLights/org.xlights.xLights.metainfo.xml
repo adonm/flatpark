@@ -10,7 +10,7 @@
     <name>Dan Kulp / Scott Hanson</name>
   </developer>
   <url type="homepage">https://xlights.org</url>
-  <url type="bugtracker">https://github.com/xLightsSequencer/xLights/issues</url>
+  <url type="bugtracker">https://github.com/flatpark/flatpark/issues</url>
   <url type="help">https://manual.xlights.org/</url>
   <url type="donation">https://xlights.org/donate/</url>
   <url type="vcs-browser">https://github.com/xLightsSequencer/xLights</url>
@@ -55,6 +55,18 @@
     <keyword>christmas</keyword>
   </keywords>
   <releases>
+    <release version="2026.21" date="2026-11-24">
+      <description></description>
+    </release>
+    <release version="2026.20" date="2026-11-12">
+      <description></description>
+    </release>
+    <release version="2026.19" date="2026-10-23">
+      <description></description>
+    </release>
+    <release version="2026.18" date="2026-10-02">
+      <description></description>
+    </release>
     <release version="2026.17" date="2026-09-08"/>
   </releases>
 </component>

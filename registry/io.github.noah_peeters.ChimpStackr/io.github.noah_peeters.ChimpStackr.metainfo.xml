@@ -10,7 +10,7 @@
     <name>Noah Peeters</name>
   </developer>
   <url type="homepage">https://github.com/noah-peeters/ChimpStackr</url>
-  <url type="bugtracker">https://github.com/noah-peeters/ChimpStackr/issues</url>
+  <url type="bugtracker">https://github.com/flatpark/flatpark/issues</url>
   <url type="vcs-browser">https://github.com/noah-peeters/ChimpStackr</url>
   <description>
     <p>This is a community package of ChimpStackr, maintained independently and unaffiliated with the ChimpStackr project. It repackages the official upstream AppImage unmodified and follows upstream releases automatically.</p>
@@ -51,6 +51,15 @@
     <keyword>hdr</keyword>
   </keywords>
   <releases>
+    <release version="0.4.1" date="2026-10-30">
+      <description></description>
+    </release>
+    <release version="0.4.0" date="2026-10-29">
+      <description></description>
+    </release>
+    <release version="0.3.6" date="2026-10-23">
+      <description></description>
+    </release>
     <release version="0.3.5" date="2026-09-15"/>
   </releases>
 </component>

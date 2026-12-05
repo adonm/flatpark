@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+# ArtCraft Studio is a Tauri (WebKitGTK) desktop app.
+#
+# Keep WebKitGTK's accelerated path on, the opposite of the older recipe of
+# disabling the DMABUF renderer. On org.gnome.Platform//51 the unaccelerated
+# path draws this window wrong (docs/packagers/solutions/rendering-and-fonts.md,
+# same fix as dev.aninsomniacy.rayburst). Measured on one machine (Intel Arc,
+# Mesa, Hyprland, native Wayland), same payload, only these variables changed:
+#
+#   DMABUF off                        window draws wrong
+#   DMABUF on, compositing on         renders correctly
+#
+# So the package sets no WEBKIT_ variable; the metainfo gives the override for
+# hardware where the unaccelerated path is the one that works.
+
+exec /app/extra/artcraft/bin/artcraft "$@"

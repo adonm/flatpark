@@ -1,0 +1,24 @@
+id: ai.l0ng.openidea
+name: OpenIDEA
+summary: Native IDE with code insight, debugging, Git and a terminal
+website: https://openidea.sh
+source_url: https://github.com/l0ng-ai/openidea
+build:
+  manifest: ai.l0ng.openidea.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: Development
+  tags: [IDE, Editor, Rust, Debugger, Git]
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --allow=devel
+      reason: >-
+        Lets OpenIDEA's native debugger use ptrace to start and inspect the
+        programs you debug inside the sandbox. It also unblocks the other
+        development system calls Flatpak normally refuses, such as perf events.
+    

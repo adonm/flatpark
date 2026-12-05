@@ -1,0 +1,61 @@
+id: com.chipichapa.sele
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: "26.08"
+command: sele
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # Provider connections, the embedded browser and remote development.
+  - --share=network
+  # Sele opens, reads and edits arbitrary local repositories. Its upstream
+  # Flatpak uses the same grant; see policy.dangerous_permissions and the PR.
+  - --filesystem=host
+  # Since 4.1.1 the agent, Git and terminal paths use flatpak-spawn --host to
+  # run the user's installed/authenticated CLIs and toolchains, not bundled ones.
+  - --talk-name=org.freedesktop.Flatpak
+  # The host's SSH agent for SSH remote environments; the socket lives under
+  # /run, which --filesystem=host doesn't cover. Upstream's Flatpak grants it.
+  - --socket=ssh-auth
+  # Provider tokens and the Electron safeStorage key go to the login keyring
+  # (org.freedesktop.secrets; KWallet on KDE, which Chromium picks there).
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.kwalletd5
+  - --talk-name=org.kde.kwalletd6
+  - --unset-env=ELECTRON_RUN_AS_NODE
+modules:
+  - name: sele
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 sele-wrapper /app/bin/sele
+      - install -Dm644 com.chipichapa.sele.desktop /app/share/applications/com.chipichapa.sele.desktop
+      - install -Dm644 com.chipichapa.sele.metainfo.xml /app/share/metainfo/com.chipichapa.sele.metainfo.xml
+      - install -Dm644 com.chipichapa.sele.png /app/share/icons/hicolor/512x512/apps/com.chipichapa.sele.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: sele.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/Chipi-Chapa-Corp/sele/releases/download/v4.2.1/sele-linux-x64.tar.gz
+        sha256: f724d5d6eda896f70d07a385f092b2617b0017892018ddf92526d7f3d343ab29
+        size: 274566701
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: sele-wrapper
+      - type: file
+        path: com.chipichapa.sele.desktop
+      - type: file
+        path: com.chipichapa.sele.metainfo.xml
+      - type: file
+        path: com.chipichapa.sele.png

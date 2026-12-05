@@ -1,0 +1,35 @@
+id: io.github.Antux912012.Imladris
+name: Imladris
+summary: Scientific notebook studio and Markdown IDE with local AI
+website: https://antux912012.github.io/imladris/
+source_url: https://github.com/Antux912012/imladris
+build:
+  manifest: io.github.Antux912012.Imladris.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64]
+catalog:
+  category: Development
+  upstream_approved: true
+  tags:
+    - Markdown
+    - Data Science
+    - R
+    - Python
+    - Quarto
+    - Shiny
+    - AI
+update:
+  command: ./resolve-update.sh
+# The update sweep fetches this file from source_url's default branch and opens
+# an issue when its finish-args or modules differ. It does not edit this package.
+upstream:
+  manifest: io.github.Antux912012.Imladris.yml
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --filesystem=home
+      reason: >-
+        Opens your notebooks and research projects wherever they are in your
+        home folder, and runs R, Python and Julia code on them. It can read and
+        change any file in your home folder.

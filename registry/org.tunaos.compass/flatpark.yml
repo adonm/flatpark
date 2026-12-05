@@ -1,0 +1,49 @@
+id: org.tunaos.compass
+name: Compass
+summary: A fast, extensible command palette for Linux
+website: https://github.com/tuna-os/compass
+source_url: https://github.com/tuna-os/compass
+build:
+  manifest: org.tunaos.compass.yml
+  branch: stable
+  mode: extra-data
+catalog:
+  category: Utility
+  upstream_approved: true
+  tags:
+    - Launcher
+    - Command Palette
+    - Wayland
+update:
+  command: ./resolve-update.sh
+# The update sweep fetches this file from source_url's default branch and opens
+# an issue when its finish-args or modules differ. It does not edit this package.
+upstream:
+  manifest: packaging/flatpak/org.tunaos.compass.yaml
+policy:
+  proprietary: false
+  dangerous_permissions:
+    # compass-platform-linux/src/launch.rs, compass/src/host_commands.rs
+    - permission: --talk-name=org.freedesktop.Flatpak
+      reason: >-
+        Compass starts the apps you pick on the host through flatpak-spawn
+        --host, and runs the host commands an extension asks for after you
+        choose Allow Once or Always Allow. The permission would let it run any
+        command on the host.
+    - permission: --filesystem=home:ro
+      reason: >-
+        Read-only: File Search indexes the folders in its "Search paths"
+        setting, your home folder by default; upstream's own Flatpak grants the
+        same. It can read your whole home folder but write nothing there.
+    - permission: --filesystem=host-os:ro
+      reason: >-
+        Read-only: Compass searches the system's installed applications, reading
+        their .desktop files and icons from the host's /usr. It can read the
+        rest of the host's system files too.
+# What the package does beyond copying the vendor's files, declared at the
+# packaging level. See docs/packagers/playbook.md (golden rule 1).
+packaging:
+  - kind: host-command
+    detail:
+      en: "Applications you launch, and commands an extension runs once you allow them, start on the host through flatpak-spawn, outside the sandbox."
+      zh-Hans: "从 Compass 启动的应用程序，以及扩展在你允许后运行的命令，会通过 flatpak-spawn 在宿主系统上、沙盒之外运行。"

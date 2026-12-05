@@ -23,12 +23,11 @@
       <li>Lyric and music file sharing with other devices on the same local network.</li>
       <li>Sleep timer, audio spectrum and waveform views, and cover-art colour extraction.</li>
     </ul>
-    <p>Permissions: this package grants display, GPU, audio, network access, MPRIS, the StatusNotifier tray, the host Secret Service for saved server and AI-provider credentials, mDNS through Avahi for local-network sharing, and your XDG music directory. The library database, lyric cache, artwork and settings stay inside the sandbox under <code>~/.var/app/io.github.axel10.vynody</code>. No home or host filesystem access is granted.</p>
+    <p>Permissions: this package grants display, GPU, audio, network access, MPRIS, the StatusNotifier tray, desktop notifications, the host Secret Service for saved server and AI-provider credentials, mDNS through Avahi for local-network sharing, and your XDG music directory. The library database, lyric cache, artwork and settings stay inside the sandbox under <code>~/.var/app/io.github.axel10.vynody</code>. No home or host filesystem access is granted.</p>
     <p>Music kept outside <code>~/Music</code> is the one thing you may need to open up. Files you pick through the file chooser are handed over by the portal and work as they are; a folder added to the library needs a standing grant:</p>
     <ul>
       <li>Scan a music library elsewhere: <code>flatpak override --user --filesystem=/path/to/music:ro io.github.axel10.vynody</code></li>
       <li>Write tags back to files outside the music directory (drop <code>:ro</code>): <code>flatpak override --user --filesystem=/path/to/music io.github.axel10.vynody</code></li>
-      <li>Desktop notifications (not used by default): <code>flatpak override --user --talk-name=org.freedesktop.Notifications io.github.axel10.vynody</code></li>
       <li>Silence the tray icon and rely on MPRIS only: <code>flatpak override --user --no-talk-name=org.kde.StatusNotifierWatcher io.github.axel10.vynody</code></li>
     </ul>
   </description>
@@ -83,6 +82,84 @@
     <binary>vynody</binary>
   </provides>
   <releases>
+    <release version="3.8.1-1" date="2026-12-04">
+      <description></description>
+    </release>
+    <release version="3.8.0-1" date="2026-12-02">
+      <description></description>
+    </release>
+    <release version="3.7.0-1" date="2026-11-29">
+      <description></description>
+    </release>
+    <release version="3.6.0-1" date="2026-11-27">
+      <description></description>
+    </release>
+    <release version="3.5.3-1" date="2026-11-26">
+      <description></description>
+    </release>
+    <release version="3.5.2-1" date="2026-11-23">
+      <description></description>
+    </release>
+    <release version="3.5.0-1" date="2026-11-22">
+      <description></description>
+    </release>
+    <release version="3.4.0-1" date="2026-11-20">
+      <description></description>
+    </release>
+    <release version="3.3.1" date="2026-11-19">
+      <description></description>
+    </release>
+    <release version="3.3.0" date="2026-11-17">
+      <description></description>
+    </release>
+    <release version="3.2.0" date="2026-11-11">
+      <description></description>
+    </release>
+    <release version="3.1.0" date="2026-11-08">
+      <description></description>
+    </release>
+    <release version="3.0.0" date="2026-11-05">
+      <description></description>
+    </release>
+    <release version="2.23.6" date="2026-11-01">
+      <description></description>
+    </release>
+    <release version="2.23.5" date="2026-10-27">
+      <description></description>
+    </release>
+    <release version="2.23.3" date="2026-10-21">
+      <description></description>
+    </release>
+    <release version="2.23.1" date="2026-10-19">
+      <description></description>
+    </release>
+    <release version="2.23.0" date="2026-10-18">
+      <description></description>
+    </release>
+    <release version="2.22.1" date="2026-10-17">
+      <description></description>
+    </release>
+    <release version="2.21.1" date="2026-10-16">
+      <description></description>
+    </release>
+    <release version="2.19.1" date="2026-10-12">
+      <description></description>
+    </release>
+    <release version="2.19.0" date="2026-10-11">
+      <description></description>
+    </release>
+    <release version="2.17.2" date="2026-10-07">
+      <description></description>
+    </release>
+    <release version="2.17.0" date="2026-10-05">
+      <description></description>
+    </release>
+    <release version="2.16.0" date="2026-10-04">
+      <description></description>
+    </release>
+    <release version="2.13.3" date="2026-09-30">
+      <description></description>
+    </release>
     <release version="2.13.1" date="2026-09-28">
       <description></description>
     </release>

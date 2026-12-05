@@ -1,0 +1,31 @@
+id: com.analog.LTspice
+name: LTspice
+summary: SPICE circuit simulator and schematic editor
+website: https://www.analog.com/ltspice
+build:
+  manifest: com.analog.LTspice.yml
+  branch: stable
+  mode: extra-data
+  # Upstream has a Windows ARM64 MSI; this Wine/Cellar path is Linux x86_64 only.
+  arches: [x86_64]
+catalog:
+  category: Education
+  tags:
+    - Electronics
+    - Simulation
+    - Engineering
+    - Wine
+requires:
+  - remote: flathub
+    ref: org.winehq.Wine//stable-26.08
+    name: Wine
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: true
+  dangerous_permissions:
+    - permission: --allow=multiarch
+      reason: >-
+        Lets Wine run LTspice's 32-bit Windows code: Flatpak's default
+        system-call filter otherwise kills it, even though Wine needs no 32-bit
+        Linux libraries. It opens no files or devices.

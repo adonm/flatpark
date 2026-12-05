@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+# X11 supplies the global keyboard capture and paste integration used here.
+# Clearing Wayland detection also selects upstream's X11 input implementation.
+unset WAYLAND_DISPLAY
+# Debian helpers supply input automation and the native recording indicator.
+export LD_LIBRARY_PATH="/app/extra/helpers/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="/app/extra/helpers/usr/bin:$PATH"
+exec /app/extra/voquill/bin/com.voquill.desktop "$@"

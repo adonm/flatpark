@@ -1,0 +1,79 @@
+id: ai.l0ng.openidea
+runtime: org.gnome.Sdk
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: openidea
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # GTK/WebKit display and GPU rendering.
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Git remotes, SDK/language-server downloads, databases and HTTP clients.
+  - --share=network
+  # Project trees require directory access, including sibling source files.
+  - --filesystem=xdg-documents
+  # Native debuggers need ptrace to launch and inspect sandboxed targets.
+  - --allow=devel
+  # Tauri focuses the existing instance on a second launch.
+  - --own-name=ai.l0ng.openidea.SingleInstance
+modules:
+  - name: openidea
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 openidea-wrapper /app/bin/openidea
+      - install -Dm755 sdk-extension-launcher.sh /app/bin/flatpark-sdk-extension-launcher
+      - ln -s /app/extra/support/uv /app/bin/uv
+      - install -Dm644 ai.l0ng.openidea.desktop /app/share/applications/ai.l0ng.openidea.desktop
+      - install -Dm644 ai.l0ng.openidea.metainfo.xml /app/share/metainfo/ai.l0ng.openidea.metainfo.xml
+      - install -Dm644 ai.l0ng.openidea.png /app/share/icons/hicolor/256x256/apps/ai.l0ng.openidea.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: openidea.deb
+        only-arches:
+          - x86_64
+        url: https://github.com/l0ng-ai/openidea/releases/download/v0.1.57/OpenIDEA_0.1.57_amd64.deb
+        sha256: 1ee415c6e1b39197cc54495d254b3aa54988eede84d2386967d80cf77820d93f
+        size: 105136824
+      - type: extra-data
+        filename: openidea.deb
+        only-arches:
+          - aarch64
+        url: https://github.com/l0ng-ai/openidea/releases/download/v0.1.57/OpenIDEA_0.1.57_arm64.deb
+        sha256: 1a4352c2b29fefde5838534723f2fa1d83da48498ea8e9e6204407cd652a4b6f
+        size: 101941252
+      # END MANAGED EXTRA-DATA
+      # uv lets OpenIDEA install Python language servers in private virtualenvs.
+      # BEGIN MANAGED DEPENDENCY uv
+      - type: extra-data
+        filename: uv.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/astral-sh/uv/releases/download/0.13.8/uv-x86_64-unknown-linux-gnu.tar.gz
+        sha256: 5acfd9177cfecf0bf87578f059728215ccc884388988f55f7a65041b57387d91
+        size: 16855069
+      - type: extra-data
+        filename: uv.tar.gz
+        only-arches:
+          - aarch64
+        url: https://github.com/astral-sh/uv/releases/download/0.13.8/uv-aarch64-unknown-linux-gnu.tar.gz
+        sha256: 74f2f5c6024d397481db228db8fc25eed420db192243f88438c118e7e013e585
+        size: 16065638
+      # END MANAGED DEPENDENCY
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: openidea-wrapper
+      - type: file
+        path: ../_shared/sdk-extension-launcher.sh
+      - type: file
+        path: ai.l0ng.openidea.desktop
+      - type: file
+        path: ai.l0ng.openidea.metainfo.xml
+      - type: file
+        path: ai.l0ng.openidea.png

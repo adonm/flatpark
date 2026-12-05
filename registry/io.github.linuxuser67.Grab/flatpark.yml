@@ -1,0 +1,30 @@
+id: io.github.linuxuser67.Grab
+name: Grab
+summary: Download manager for GNOME
+website: https://github.com/Linuxuser67/Grab
+source_url: https://github.com/Linuxuser67/Grab
+build:
+  manifest: io.github.linuxuser67.Grab.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: Network
+  upstream_approved: true
+  tags:
+    - Download
+    - Network
+    - Utility
+update:
+  command: ./resolve-update.sh
+upstream:
+  manifest: build-aux/io.github.linuxuser67.Grab.json
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --talk-name=org.freedesktop.secrets
+      reason: >-
+        Optional sign-in through your browser's cookies: yt-dlp reads a
+        Chromium- based browser's cookie key from the system keyring (GNOME
+        Keyring and other Secret Service keyrings) to decrypt them. That key
+        unlocks the browser's saved cookies.

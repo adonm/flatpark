@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# No WEBKIT_DISABLE_DMABUF_RENDERER here: CreaBIM sets it to 1 itself when
+# unset (crates/creabim-app/src/main.rs, v1.2.1), because WebKit's GPU renderer
+# stays black on some GPUs. Override with WEBKIT_DISABLE_DMABUF_RENDERER=0.
+exec /app/extra/creabim/creabim "$@"

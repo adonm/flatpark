@@ -20,6 +20,7 @@
       <li>Files opened or saved elsewhere go through the file-chooser portal.</li>
       <li>To open or keep a notes folder that lives outside the sandbox, grant access with: flatpak override --user --filesystem=home app.markra.Markra</li>
     </ul>
+    <p>This package sets <code>WEBKIT_DISABLE_DMABUF_RENDERER=1</code>, which avoids a blank window on some GPUs but takes a slower rendering path. To try the faster one: <code>flatpak override --user --env=WEBKIT_DISABLE_DMABUF_RENDERER=0 app.markra.Markra</code>. To go back: <code>flatpak override --user --reset app.markra.Markra</code>.</p>
   </description>
   <launchable type="desktop-id">app.markra.Markra.desktop</launchable>
   <screenshots>
@@ -59,6 +60,51 @@
     <binary>markra</binary>
   </provides>
   <releases>
+    <release version="2.14.12" date="2026-12-02">
+      <description></description>
+    </release>
+    <release version="2.14.11" date="2026-11-29">
+      <description></description>
+    </release>
+    <release version="2.14.10" date="2026-11-28">
+      <description></description>
+    </release>
+    <release version="2.14.9" date="2026-11-25">
+      <description></description>
+    </release>
+    <release version="2.14.8" date="2026-11-19">
+      <description></description>
+    </release>
+    <release version="2.14.7" date="2026-11-15">
+      <description></description>
+    </release>
+    <release version="2.14.6" date="2026-11-13">
+      <description></description>
+    </release>
+    <release version="2.14.5" date="2026-11-10">
+      <description></description>
+    </release>
+    <release version="2.14.4" date="2026-11-04">
+      <description></description>
+    </release>
+    <release version="2.14.3" date="2026-10-30">
+      <description></description>
+    </release>
+    <release version="2.14.1" date="2026-10-25">
+      <description></description>
+    </release>
+    <release version="2.14.0" date="2026-10-23">
+      <description></description>
+    </release>
+    <release version="2.13.1" date="2026-10-19">
+      <description></description>
+    </release>
+    <release version="2.13.0" date="2026-10-16">
+      <description></description>
+    </release>
+    <release version="2.12.1" date="2026-10-05">
+      <description></description>
+    </release>
     <release version="2.12.0" date="2026-09-24">
       <description></description>
     </release>

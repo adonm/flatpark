@@ -1,0 +1,60 @@
+id: com.kraken.Desktop
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: kraken
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # Live market data and trading over the network.
+  - --share=network
+  # winit window with a wgpu (Vulkan/GL) renderer: Wayland first, X11 when
+  # there is no Wayland session, and the GPU for drawing.
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Alert sounds (the binary plays through ALSA, which reaches the desktop's
+  # sound server through this socket).
+  - --socket=pulseaudio
+  # The signed-in session is kept in the Secret Service keyring.
+  - --talk-name=org.freedesktop.secrets
+  # Price and order alerts are posted as desktop notifications.
+  - --talk-name=org.freedesktop.Notifications
+modules:
+  - name: kraken
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 kraken-wrapper /app/bin/kraken
+      - install -Dm644 com.kraken.Desktop.desktop /app/share/applications/com.kraken.Desktop.desktop
+      - install -Dm644 com.kraken.Desktop.metainfo.xml /app/share/metainfo/com.kraken.Desktop.metainfo.xml
+      - install -Dm644 com.kraken.Desktop.png /app/share/icons/hicolor/512x512/apps/com.kraken.Desktop.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: kraken.deb
+        only-arches:
+          - x86_64
+        url: https://desktop-downloads.kraken.com/d937e619d82f3e6d0693b6d86c3bfbaeb4998b21/kraken-x86_64-debian-linux-gnu.deb
+        sha256: 49f49d64d9f0d398057f69a06b077a7aa782785fd6bb185895e1608edf9b5f5b
+        size: 77127388
+      - type: extra-data
+        filename: kraken.deb
+        only-arches:
+          - aarch64
+        url: https://desktop-downloads.kraken.com/d937e619d82f3e6d0693b6d86c3bfbaeb4998b21/kraken-aarch64-debian-linux-gnu.deb
+        sha256: 86fa918ce79442425bd5988af151d849bcefd7f5d6e247d0e57e472aa73d6d4b
+        size: 75231260
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: kraken-wrapper
+      - type: file
+        path: com.kraken.Desktop.desktop
+      - type: file
+        path: com.kraken.Desktop.metainfo.xml
+      - type: file
+        path: com.kraken.Desktop.png

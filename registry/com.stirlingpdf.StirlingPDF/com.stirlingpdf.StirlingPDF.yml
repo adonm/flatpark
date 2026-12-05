@@ -28,6 +28,9 @@ finish-args:
   # ~/.var/app/com.stirlingpdf.StirlingPDF/.config/Stirling-PDF, which keeps the
   # data inside the sandbox rather than granting any part of the real home.
   - --persist=.config/Stirling-PDF
+  # The engine lists the OCR languages it offers from this directory, and tesseract
+  # reads its models and output presets from it.
+  - --env=TESSDATA_PREFIX=/app/extra/cli/tesseract/share/tessdata
   # Deliberately NOT granted, because the app does its work locally and the
   # tighter sandbox is the point of this package:
   #
@@ -63,9 +66,9 @@ modules:
         filename: stirling-pdf.deb
         only-arches:
           - x86_64
-        url: https://github.com/Stirling-Tools/Stirling-PDF/releases/download/v3.0.1/Stirling-PDF-linux-x86_64.deb
-        sha256: 4aefd82c4909778aea46cae1b9dafdb242c18f176eb35613ccbf80f225f0dd9a
-        size: 320896940
+        url: https://github.com/Stirling-Tools/Stirling-PDF/releases/download/v3.5.0/Stirling-PDF-linux-x86_64.deb
+        sha256: a106a36a5567d51e903e8553c68a40ca6bbc5dfb7f5e16cb15aadf186be71985
+        size: 240592982
       # END MANAGED EXTRA-DATA
       # Ghostscript, as Artifex's own Linux build. They publish no plain tarball —
       # the only prebuilt Linux artifact in their release is a snap, which is a
@@ -75,13 +78,15 @@ modules:
       # compiled in, so it needs no resource tree beside it; the two libraries it
       # takes from the snap's base, and which neither the runtime nor the snap
       # carries, are pinned from Debian right after.
+      # BEGIN MANAGED DEPENDENCY ghostscript
       - type: extra-data
         filename: ghostscript-snap.tgz
         only-arches:
           - x86_64
         url: https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/gs_10.08.0_amd64_snap.tgz
-        sha256: 01dcc00927b5ded2cf1f150dc09464032efc90cd983780d250e24c5de7b6da3c
-        size: 54060051
+        sha256: ca843a6ab0031fe9e969a8af55bcec9510d1cda9fecf77d80432fb88d43da99e
+        size: 54062085
+      # END MANAGED DEPENDENCY
       # unsquashfs + appimage-offset, built against the same freedesktop base as
       # this runtime. Never executed as an AppImage tool here — only unsquashfs is
       # used, to crack the squashfs above. Same pin as registry/is.folo.Folo.
@@ -89,13 +94,14 @@ modules:
         filename: appimage-tools.tar.xz
         only-arches:
           - x86_64
-        url: https://github.com/flatpark/prebuilt/releases/download/appimage-tools-v2/appimage-tools-appimage-tools-v2-fd-26.08-x86_64.tar.xz
-        sha256: 01ff0b363031060c3d9877bc61b026a1a7422308fd9e5cfda53cc24971b12304
-        size: 57220
+        url: https://github.com/flatpark/prebuilt/releases/download/appimage-tools-v3/appimage-tools-appimage-tools-v3-fd-26.08-x86_64.tar.xz
+        sha256: 2ad7847e871c2f7f24506ecf202ea971ab684aaa457e2f6a594f6bfac96f1297
+        size: 57508
       # qpdf's own Linux build, which the project publishes beside its source
       # release. Self-contained: RUNPATH=$ORIGIN/../lib and it carries the
       # gnutls/jpeg/nettle it links, so only libstdc++/libgcc/libz/libc come from
       # the runtime.
+      # BEGIN MANAGED DEPENDENCY qpdf
       - type: extra-data
         filename: qpdf.zip
         only-arches:
@@ -103,6 +109,42 @@ modules:
         url: https://github.com/qpdf/qpdf/releases/download/v12.4.1/qpdf-12.4.1-bin-linux-x86_64.zip
         sha256: db9122e88ec00c76ac6a14e09ffb92406db1773d47b968911ff6e69f28c09bf9
         size: 4040061
+      # END MANAGED DEPENDENCY
+      # Tesseract, for the OCR tool and for the orientation check in Auto Rotate.
+      # Both are FlatPark's prebuilt stacks, built against this runtime; the
+      # engine links leptonica, which is released on its own, so both are pinned.
+      - type: extra-data
+        filename: tesseract.tar.xz
+        only-arches:
+          - x86_64
+        url: https://github.com/flatpark/prebuilt/releases/download/tesseract-v2/tesseract-tesseract-v2-gnome-51-x86_64.tar.xz
+        sha256: 43cf6dd9cc48845b577cef72bff9eb471a51cce0c3ec72f14ab4d7ee28366149
+        size: 1691656
+      - type: extra-data
+        filename: leptonica.tar.xz
+        only-arches:
+          - x86_64
+        url: https://github.com/flatpark/prebuilt/releases/download/leptonica-v2/leptonica-leptonica-v2-gnome-51-x86_64.tar.xz
+        sha256: c031417db8170f8e2553cab28d674cd78bd86056e53ae423af7fdd1da6822340
+        size: 1228816
+      # Language data from tesseract-ocr/tessdata_fast at its 4.1.0 tag: English,
+      # and the orientation-and-script model that Auto Rotate and the OCR tool's
+      # page-orientation step run. The fast models are a quarter of the size of
+      # the standard ones.
+      - type: extra-data
+        filename: eng.traineddata
+        only-arches:
+          - x86_64
+        url: https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/eng.traineddata
+        sha256: 7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2
+        size: 4113088
+      - type: extra-data
+        filename: osd.traineddata
+        only-arches:
+          - x86_64
+        url: https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/osd.traineddata
+        sha256: 9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff
+        size: 10562727
       # The two libraries Artifex's snap expects from its own base image. Debian
       # unstable is the pin, and scripts/update-debian-pins.mjs re-resolves these
       # from the suite's package index — sid drops a file from the pool as soon as
@@ -121,9 +163,9 @@ modules:
         filename: libpaper2.deb
         only-arches:
           - x86_64
-        url: https://deb.debian.org/debian/pool/main/libp/libpaper/libpaper2_2.2.5-0.4_amd64.deb
-        sha256: 887b7ae97eb45c6984e392686d987ead8d88270453587575d7d57d1c9fbdcd5d
-        size: 16564
+        url: https://deb.debian.org/debian/pool/main/libp/libpaper/libpaper2_2.3.0-0.3_amd64.deb
+        sha256: e03fa8b1ad29d4274c37fd9b58c7a9b24b4df92cc52ae040f25fb29377b481e7
+        size: 16608
       # END MANAGED DEBIAN
       - type: file
         path: apply_extra.sh

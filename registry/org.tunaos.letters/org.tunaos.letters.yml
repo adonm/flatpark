@@ -1,0 +1,57 @@
+id: org.tunaos.letters
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: letters
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # The app's own id on the session bus (GApplication single instance). As
+  # upstream's manifest.
+  - --own-name=org.tunaos.letters
+  - --filesystem=xdg-documents
+  # FLATPARK_ADD: Granted since the package was added (#1031), for images in
+  # documents.
+  - --filesystem=xdg-pictures
+  # GVfs mounts, not all of /run/user (upstream #2052).
+  - --filesystem=xdg-run/gvfs
+  # The desktop's address book for @ chips (upstream #2183).
+  - --talk-name=org.gnome.evolution.dataserver.*
+modules:
+  - name: letters
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 letters-wrapper /app/bin/letters
+      - install -Dm644 org.tunaos.letters.desktop /app/share/applications/org.tunaos.letters.desktop
+      - install -Dm644 org.tunaos.letters.gschema.xml /app/share/glib-2.0/schemas/org.tunaos.letters.gschema.xml
+      - glib-compile-schemas /app/share/glib-2.0/schemas/
+      - install -Dm644 org.tunaos.letters.metainfo.xml /app/share/metainfo/org.tunaos.letters.metainfo.xml
+      - install -Dm644 org.tunaos.letters.svg /app/share/icons/hicolor/scalable/apps/org.tunaos.letters.svg
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: letters.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/tuna-os/gtk-office-suite/releases/download/v2.1.123/letters-x86_64.tar.gz
+        sha256: f6cc5e064cd70a9818017a1a2ae491ada5cd990adfa2bfd13848cc9066b8cd5e
+        size: 64740249
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: letters-wrapper
+      - type: file
+        path: org.tunaos.letters.desktop
+      - type: file
+        path: org.tunaos.letters.gschema.xml
+      - type: file
+        path: org.tunaos.letters.metainfo.xml
+      - type: file
+        path: org.tunaos.letters.svg

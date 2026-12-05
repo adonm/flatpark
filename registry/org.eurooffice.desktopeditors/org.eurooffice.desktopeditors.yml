@@ -1,0 +1,75 @@
+id: org.eurooffice.desktopeditors
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: euro-office
+separate-locales: false
+build-options:
+  no-debuginfo: true
+# Euro-Office has no Flatpak id of its own. org.onlyoffice.desktopeditors is a
+# different application (already on Flathub) and is not reused. This id names
+# the Euro-Office build. The window class stays Euro-Office, which is what the
+# binary actually sets (StartupWMClass in the upstream .desktop).
+finish-args:
+  # Qt 6 + CEF editors. GTK3, NSS, CUPS, ATK, dbus, ALSA, GStreamer and X11
+  # come from org.freedesktop.Platform 26.08. libgssapi_krb5.so.2 does not;
+  # apply_extra unpacks the krb5-gss prebuilt next to the app.
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  # CEF compositing.
+  - --device=dri
+  # Presentations and embedded media play sound.
+  - --socket=pulseaudio
+  # File -> Print talks to CUPS.
+  - --socket=cups
+  - --talk-name=org.freedesktop.Notifications
+  # Documents is where an office suite saves, and Downloads is where
+  # attachments land. Everything else goes through the file chooser. The
+  # .desktop Exec ends in %U, so files opened from a file manager arrive
+  # through the document portal.
+  - --filesystem=xdg-documents
+  - --filesystem=xdg-download
+  # Deliberately not granted:
+  #   --share=network       -> connecting to a document server. The metainfo
+  #                            documents the override. Local editing does not
+  #                            need it.
+  #   --filesystem=home     -> the rest of $HOME stays invisible
+modules:
+  - name: euro-office
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 euro-office-wrapper /app/bin/euro-office
+      - install -Dm644 org.eurooffice.desktopeditors.desktop /app/share/applications/org.eurooffice.desktopeditors.desktop
+      - install -Dm644 org.eurooffice.desktopeditors.metainfo.xml /app/share/metainfo/org.eurooffice.desktopeditors.metainfo.xml
+      - install -Dm644 org.eurooffice.desktopeditors.png /app/share/icons/hicolor/256x256/apps/org.eurooffice.desktopeditors.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: euro-office.deb
+        only-arches:
+          - x86_64
+        url: https://github.com/Euro-Office/DesktopEditors/releases/download/v9.3.8/euro-office-euro-office_9.3.8-0_amd64.deb
+        sha256: 1816c4cd5d5806b757468c3dc57ec76c23acd1ea0852d441e50d6a549d217da1
+        size: 329021652
+      # END MANAGED EXTRA-DATA
+      # libQt6Network needs GSSAPI, which the runtime does not provide.
+      # Keep this outside the managed app-download block.
+      - type: extra-data
+        filename: krb5-gss.tar.xz
+        only-arches:
+          - x86_64
+        url: https://github.com/flatpark/prebuilt/releases/download/krb5-gss-v2/krb5-gss-krb5-gss-v2-fd-26.08-x86_64.tar.xz
+        sha256: 499040be2b155b7a2869cfbe472031bbe336dff887d26809fa54fc5ae318dcf8
+        size: 473004
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: euro-office-wrapper
+      - type: file
+        path: org.eurooffice.desktopeditors.desktop
+      - type: file
+        path: org.eurooffice.desktopeditors.metainfo.xml
+      - type: file
+        path: org.eurooffice.desktopeditors.png

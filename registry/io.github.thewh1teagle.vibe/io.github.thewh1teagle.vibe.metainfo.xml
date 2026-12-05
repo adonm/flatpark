@@ -9,7 +9,7 @@
     <name>thewh1teagle</name>
   </developer>
   <url type="homepage">https://thewh1teagle.github.io/vibe/</url>
-  <url type="bugtracker">https://github.com/thewh1teagle/vibe/issues</url>
+  <url type="bugtracker">https://github.com/flatpark/flatpark/issues</url>
   <url type="vcs-browser">https://github.com/thewh1teagle/vibe</url>
   <description>
     <p>This is a community package of Vibe, maintained independently. It repackages the official upstream build unmodified.</p>
@@ -28,6 +28,7 @@
     <p>By default this package can read and write files in your Videos, Music and Downloads directories. To transcribe media kept elsewhere, grant that location: <code>flatpak override --user --filesystem=/path/to/media io.github.thewh1teagle.vibe</code>. If you prefer to expose your whole home directory, opt in with <code>flatpak override --user --filesystem=home io.github.thewh1teagle.vibe</code>. Remove custom grants with <code>flatpak override --user --reset io.github.thewh1teagle.vibe</code>.</p>
     <p>The bundled transcription engine is built for x86-64 processors with AVX2 support. Dictation, which types transcribed text into whichever window has focus, needs an X11 session; everything else works on Wayland.</p>
     <p>Install application updates through Flatpak; the built-in updater cannot replace the read-only Flatpak application.</p>
+    <p>This package sets <code>WEBKIT_DISABLE_DMABUF_RENDERER=1</code>, which avoids a blank window on some GPUs but takes a slower rendering path. To try the faster one: <code>flatpak override --user --env=WEBKIT_DISABLE_DMABUF_RENDERER=0 io.github.thewh1teagle.vibe</code>. To go back: <code>flatpak override --user --reset io.github.thewh1teagle.vibe</code>.</p>
   </description>
   <launchable type="desktop-id">io.github.thewh1teagle.vibe.desktop</launchable>
   <categories>
@@ -73,6 +74,21 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.4.0" date="2026-12-01">
+      <description></description>
+    </release>
+    <release version="3.3.8" date="2026-11-21">
+      <description></description>
+    </release>
+    <release version="3.3.5" date="2026-11-13">
+      <description></description>
+    </release>
+    <release version="3.3.3" date="2026-11-13">
+      <description></description>
+    </release>
+    <release version="3.3.0" date="2026-10-29">
+      <description></description>
+    </release>
     <release version="3.2.2" date="2026-09-05">
       <description></description>
     </release>

@@ -40,6 +40,15 @@ finish-args:
   # zypak's spawned child/zygote processes, which the wrapper's own `unset`
   # can't reach - always start as the GUI app rather than as plain Node.
   - --unset-env=ELECTRON_RUN_AS_NODE
+  # Chromium's tray backend claims the bus name
+  # "org.freedesktop.StatusNotifierItem-<getpid()>-1" and gives up if that name is
+  # refused. Inside the sandbox the app is always PID 2 in its own PID namespace,
+  # so every Flatpak app with a tray races for the same name. Report a fixed,
+  # distinctive PID instead, and grant exactly that one bus name in finish-args.
+  # The preload goes through ZYPAK_LD_PRELOAD rather than LD_PRELOAD: zypak-helper
+  # builds the LD_PRELOAD of the app and of every Chromium child from it, and
+  # would otherwise drop ours.
+  - --env=UPNOTE_FAKE_PID=939393
   # Deliberately not granted:
   #   --filesystem=home / =host  -> notes live in the app's own data directory;
   #                                 import and export go through the file
@@ -74,8 +83,8 @@ modules:
         only-arches:
           - x86_64
         url: https://download.getupnote.com/app/upnote_amd64.deb
-        sha256: c8589bfae5f72421cc6272899a2af146927f3bd9274578ddefc347299421b1e9
-        size: 106455012
+        sha256: eb9badaccc379008c590de9662638bc86fe944c02d8ec4b001a9ed5683f31e47
+        size: 106635800
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

@@ -1,0 +1,76 @@
+id: ai.storyteller.lightcraft
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: lightcraft
+separate-locales: false
+build-options:
+  no-debuginfo: true
+# The app id and finish-args follow upstream's own Flatpak manifest
+# (packaging/linux/flatpak/ in storytold/lightcraft), so this package and the
+# single-file bundle upstream builds are the same application. The runtime is
+# 26.08, shared with PhotoCraft; the binaries need only glibc from it.
+finish-args:
+  # Native Rust/egui app on winit; libwayland, libX11/xcb, xkbcommon and the
+  # Vulkan/EGL loaders are dlopen()ed from the runtime.
+  - --socket=wayland
+  - --socket=fallback-x11
+  # X11 shared memory (MIT-SHM) for the X11 fallback.
+  - --share=ipc
+  # wgpu GPU compositor (Vulkan, or GL as a fallback).
+  - --device=dri
+  # Screen readers: AccessKit publishes the window over AT-SPI on the
+  # accessibility bus; without it Orca cannot see the app. As upstream.
+  - --talk-name=org.a11y.Bus
+  # Open/Save go through the file-chooser portal. Pictures is granted so
+  # files passed by path from the command line keep working.
+  - --filesystem=xdg-pictures
+  # Cursor theme: without the cursor-shape protocol (GNOME 46, for one) winit
+  # loads the pointer from an Xcursor theme itself, and the sandbox has none,
+  # so the pointer vanishes after Crop or a brush hides it (upstream #1657).
+  # Points it at the host's themes under /run/host.
+  - --env=XCURSOR_PATH=~/.icons:/run/host/user-share/icons:/run/host/share/icons:/app/share/icons:/usr/share/icons:/usr/share/runtime/share/icons:~/.cursors
+  # Update checks and the optional SAM 3 model download (AI masks), and the
+  # --control automation server, as upstream.
+  - --share=network
+  # Deliberately not granted:
+  #   --filesystem=home / host -> everything else goes through the portals
+modules:
+  - name: lightcraft
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 lightcraft-wrapper /app/bin/lightcraft
+      - install -Dm755 lightcraft-cli-wrapper /app/bin/lightcraft-cli
+      - install -Dm644 ai.storyteller.lightcraft.desktop /app/share/applications/ai.storyteller.lightcraft.desktop
+      - install -Dm644 ai.storyteller.lightcraft.metainfo.xml /app/share/metainfo/ai.storyteller.lightcraft.metainfo.xml
+      - install -Dm644 ai.storyteller.lightcraft.png /app/share/icons/hicolor/512x512/apps/ai.storyteller.lightcraft.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: lightcraft.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/storytold/lightcraft/releases/download/v0.22.0/lightcraft-0.22.0-linux-x86_64.tar.gz
+        sha256: 103b3178047be768d29f88616308604a3474c305575bd42f922103939f15246c
+        size: 132750801
+      - type: extra-data
+        filename: lightcraft.tar.gz
+        only-arches:
+          - aarch64
+        url: https://github.com/storytold/lightcraft/releases/download/v0.22.0/lightcraft-0.22.0-linux-aarch64.tar.gz
+        sha256: 41a871f04f274eb06c215f91af01efc93b6246b03cf78df6bd5617d735250368
+        size: 126314395
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: lightcraft-wrapper
+      - type: file
+        path: lightcraft-cli-wrapper
+      - type: file
+        path: ai.storyteller.lightcraft.desktop
+      - type: file
+        path: ai.storyteller.lightcraft.metainfo.xml
+      - type: file
+        path: ai.storyteller.lightcraft.png

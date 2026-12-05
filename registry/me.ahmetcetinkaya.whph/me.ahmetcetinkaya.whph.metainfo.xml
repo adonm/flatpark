@@ -10,7 +10,7 @@
     <name>Ahmet Çetinkaya</name>
   </developer>
   <url type="homepage">https://whph.ahmetcetinkaya.me</url>
-  <url type="bugtracker">https://github.com/ahmet-cetinkaya/whph/issues</url>
+  <url type="bugtracker">https://github.com/flatpark/flatpark/issues</url>
   <url type="vcs-browser">https://github.com/ahmet-cetinkaya/whph</url>
   <url type="donation">https://ahmetcetinkaya.me/donate</url>
   <description>
@@ -51,6 +51,9 @@
     <keyword>pomodoro</keyword>
   </keywords>
   <releases>
+    <release version="0.24.4" date="2026-10-04">
+      <description></description>
+    </release>
     <release version="0.24.3" date="2026-09-26">
       <description></description>
     </release>

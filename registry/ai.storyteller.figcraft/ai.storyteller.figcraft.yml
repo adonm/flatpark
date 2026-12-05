@@ -1,0 +1,80 @@
+id: ai.storyteller.figcraft
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: figcraft
+separate-locales: false
+build-options:
+  no-debuginfo: true
+# The app id, runtime and finish-args follow upstream's own Flatpak manifest
+# (packaging/linux/flatpak/ in storytold/figcraft), so this package and the
+# single-file bundle upstream attaches to each release are the same
+# application. The binaries need only glibc from the runtime.
+finish-args:
+  # Native Rust/egui app on winit; libwayland, libX11/xcb, xkbcommon and the
+  # Vulkan/EGL loaders are dlopen()ed from the runtime.
+  - --socket=wayland
+  - --socket=fallback-x11
+  # X11 shared memory (MIT-SHM) for the X11 fallback.
+  - --share=ipc
+  # wgpu GPU compositor (Vulkan, or GL as a fallback).
+  - --device=dri
+  # Open/Save go through the file-chooser portal. Pictures, Documents and
+  # Downloads are granted so files passed by path (command line, Open Recent,
+  # saving next to the original, and drag-and-drop, which hands over the host
+  # path) keep working there. Downloads as upstream.
+  - --filesystem=xdg-pictures
+  - --filesystem=xdg-documents
+  - --filesystem=xdg-download
+  # Cursor theme: without the cursor-shape protocol (GNOME 46, for one) winit
+  # loads the pointer from an Xcursor theme itself, and the sandbox has none,
+  # so the pointer vanishes over the canvas (upstream #1578). Points it at the
+  # host's themes under /run/host. From the release after v0.19.0.
+  - --env=XCURSOR_PATH=~/.icons:/run/host/user-share/icons:/run/host/share/icons:/app/share/icons:/usr/share/icons:/usr/share/runtime/share/icons:~/.cursors
+  # Online and local-network sharing (live sessions), update checks and the
+  # --control automation server, as upstream.
+  - --share=network
+  # Deliberately not granted, as upstream:
+  #   --filesystem=home / host -> everything else goes through the portals
+modules:
+  - name: figcraft
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 figcraft-wrapper /app/bin/figcraft
+      - install -Dm755 figcraft-cli-wrapper /app/bin/figcraft-cli
+      - install -Dm644 ai.storyteller.figcraft.desktop /app/share/applications/ai.storyteller.figcraft.desktop
+      - install -Dm644 ai.storyteller.figcraft.metainfo.xml /app/share/metainfo/ai.storyteller.figcraft.metainfo.xml
+      - install -Dm644 ai.storyteller.figcraft.mime.xml /app/share/mime/packages/ai.storyteller.figcraft.xml
+      - install -Dm644 ai.storyteller.figcraft.png /app/share/icons/hicolor/512x512/apps/ai.storyteller.figcraft.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: figcraft.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/storytold/figcraft/releases/download/v0.19.0/figcraft-0.19.0-linux-x86_64.tar.gz
+        sha256: fd640e7b3af81a5a8661c808f353ce4f0902d2e05af111f61af9e8d603433b60
+        size: 117665252
+      - type: extra-data
+        filename: figcraft.tar.gz
+        only-arches:
+          - aarch64
+        url: https://github.com/storytold/figcraft/releases/download/v0.19.0/figcraft-0.19.0-linux-aarch64.tar.gz
+        sha256: 72bc333c62bfd53997e82a4e6ce01bbc309549b24c3da2345f48e6960eaac2e8
+        size: 112543751
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: figcraft-wrapper
+      - type: file
+        path: figcraft-cli-wrapper
+      - type: file
+        path: ai.storyteller.figcraft.desktop
+      - type: file
+        path: ai.storyteller.figcraft.metainfo.xml
+      - type: file
+        path: ai.storyteller.figcraft.mime.xml
+      - type: file
+        path: ai.storyteller.figcraft.png
