@@ -93,9 +93,9 @@ modules:
         filename: chatgpt-amd64.deb
         only-arches:
           - x86_64
-        url: https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.924.51851_amd64.deb
-        sha256: 7d25b99fe39b03cdc3d83631fb203db77186788a53387ade0e706a261e896935
-        size: 454135974
+        url: https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1209.21633_amd64.deb
+        sha256: 6c77f91499b4c264a414bee114ab697880a8491c9629556bc29483ed2148ea8b
+        size: 532268082
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
