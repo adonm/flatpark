@@ -1,0 +1,68 @@
+id: com.jetbrains.PyCharm-Community
+# The SDK supplies Python, venv, Git and compilers for development in the sandbox.
+# Flathub's com.jetbrains.PyCharm-Community does the same; 26.08 is the catalog's current SDK.
+runtime: org.freedesktop.Sdk
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: pycharm
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # Display, shared memory and GPU rendering for the bundled JetBrains Runtime.
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # The bundled JBR requests this measured desktop integration bus name.
+  - --own-name=dbus.JBR.server
+  # Package downloads, Git remotes and programs developed in the IDE.
+  - --share=network
+  # Projects and their virtual environments are kept in the Documents directory.
+  - --filesystem=xdg-documents
+  # Use the bundled JBR, independently of any host Java configuration.
+  - --env=PYCHARM_JDK=/app/extra/pycharm/jbr
+  # Keep IDE settings, caches, plugins and logs in this Flatpak's own profile.
+  - --env=PYCHARM_PROPERTIES=/app/etc/pycharm.properties
+modules:
+  - name: pycharm
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 pycharm-wrapper /app/bin/pycharm
+      - install -Dm755 sdk-extension-launcher.sh /app/bin/flatpark-sdk-extension-launcher
+      - install -Dm644 pycharm.properties /app/etc/pycharm.properties
+      - install -Dm644 com.jetbrains.PyCharm-Community.desktop /app/share/applications/com.jetbrains.PyCharm-Community.desktop
+      - install -Dm644 com.jetbrains.PyCharm-Community.metainfo.xml /app/share/metainfo/com.jetbrains.PyCharm-Community.metainfo.xml
+      - install -Dm644 com.jetbrains.PyCharm-Community.svg /app/share/icons/hicolor/scalable/apps/com.jetbrains.PyCharm-Community.svg
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: pycharm.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/JetBrains/intellij-community/releases/download/pycharm/2026.3.1/pycharm-2026.3.1.tar.gz
+        sha256: 79c6c1403c9106c599ed579ad2a59a095d347b00b73fa12390db01fe34b4f3f2
+        size: 651652904
+      - type: extra-data
+        filename: pycharm.tar.gz
+        only-arches:
+          - aarch64
+        url: https://github.com/JetBrains/intellij-community/releases/download/pycharm/2026.3.1/pycharm-2026.3.1-aarch64.tar.gz
+        sha256: aa126537fdb2e2e9adf60fb069a509372eb60b82de562b9dd2e6f039ea7a95d1
+        size: 668383419
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: pycharm-wrapper
+      - type: file
+        path: ../_shared/sdk-extension-launcher.sh
+      - type: file
+        path: pycharm.properties
+      - type: file
+        path: com.jetbrains.PyCharm-Community.desktop
+      - type: file
+        path: com.jetbrains.PyCharm-Community.metainfo.xml
+      - type: file
+        path: com.jetbrains.PyCharm-Community.svg

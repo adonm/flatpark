@@ -1,0 +1,61 @@
+id: org.tunaos.blueshell
+name: Blueshell
+summary: Container-native terminal powered by Ghostty
+website: https://tunaos.org/blueshell
+source_url: https://github.com/tuna-os/blueshell
+build:
+  manifest: org.tunaos.blueshell.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: System
+  upstream_approved: true
+  tags:
+    - Terminal
+    - Ghostty
+    - Containers
+update:
+  command: ./resolve-update.sh
+  # tuna-os/blueshell also publishes Tuna's Ghostty packaging as ghostty-*
+  # releases with Linux tarballs; only Blueshell's v<x.y.z> tags are this package.
+  stale_ignore: '^ghostty-'
+# The update sweep fetches this file from source_url's default branch and opens
+# an issue when its finish-args or modules differ. It does not edit this package.
+upstream:
+  manifest: flatpak/org.tunaos.blueshell.yml
+  accept_missing_modules:
+    # Upstream builds Ghostty, its dependencies and ptyxis-agent from source;
+    # this package installs upstream's release tarball.
+    - dependencies
+    - ptyxis-agent
+    - ghostty
+  accept_extra_modules:
+    # The app module: wrapper plus the extra-data release tarball.
+    - blueshell
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --talk-name=org.freedesktop.Flatpak
+      reason: >-
+        Every window, tab and pane runs your login shell on the host, and the
+        containers picker enters Toolbox, Distrobox and Podman containers,
+        through flatpak-spawn --host. The permission lets the app run any
+        command on the host.
+    - permission: --filesystem=home:ro
+      reason: >-
+        Read-only: Blueshell reads the host's Ghostty config and themes in
+        ~/.config/ghostty and the files it includes from elsewhere in your home.
+        It can read your whole home folder but write nothing there.
+    - permission: --device=all
+      reason: >-
+        Gives the terminal the host's terminal devices (PTS) and container
+        sockets, as upstream's own Flatpak does. It also reaches every other
+        device, such as webcams and USB devices.
+# What the package does beyond copying the vendor's files, declared at the
+# packaging level. See docs/packagers/playbook.md (golden rule 1).
+packaging:
+  - kind: host-command
+    detail:
+      en: "Shells, tabs, panes and container sessions run on the host through flatpak-spawn, with the same access as your login shell in any terminal."
+      zh-Hans: "Shell、标签页、窗格和容器会话通过 flatpak-spawn 在宿主系统上运行，权限与在任何终端中使用登录 shell 相同。"

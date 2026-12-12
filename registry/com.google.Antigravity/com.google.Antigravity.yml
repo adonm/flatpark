@@ -1,5 +1,6 @@
 id: com.google.Antigravity
-runtime: org.freedesktop.Platform
+# The SDK provides Git and development tools for coding agents inside the sandbox.
+runtime: org.freedesktop.Sdk
 runtime-version: "26.08"
 sdk: org.freedesktop.Sdk
 base: org.electronjs.Electron2.BaseApp
@@ -17,6 +18,10 @@ finish-args:
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.freedesktop.secrets
   - --unset-env=ELECTRON_RUN_AS_NODE
+  # coreutils 9.12 in the 26.08 runtime quotes `env` output even into a pipe;
+  # the bundled shell-env parses it as key=value and hands the quotes on to the
+  # language server (broken D-Bus address, sign-in can't open a browser).
+  - --env=QUOTING_STYLE=literal
   - --filesystem=home
 modules:
   - name: antigravity
@@ -24,6 +29,7 @@ modules:
     build-commands:
       - install -Dm755 apply_extra.sh /app/bin/apply_extra
       - install -Dm755 antigravity-wrapper /app/bin/antigravity
+      - install -Dm755 sdk-extension-launcher.sh /app/bin/flatpark-sdk-extension-launcher
       - install -Dm644 com.google.Antigravity.desktop /app/share/applications/com.google.Antigravity.desktop
       - install -Dm644 com.google.Antigravity.metainfo.xml /app/share/metainfo/com.google.Antigravity.metainfo.xml
       - install -Dm644 com.google.Antigravity.png /app/share/icons/hicolor/512x512/apps/com.google.Antigravity.png
@@ -33,14 +39,16 @@ modules:
         filename: Antigravity.tar.gz
         only-arches:
           - x86_64
-        url: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.17.0-5217732355031040/linux-x64/Antigravity.tar.gz
-        sha256: 6a9b0ff60f7bd0d165022034aad9b047b3b0cf2ac56134feded8e68760e2ab01
-        size: 179494137
+        url: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz
+        sha256: 0f32b62a9fc6a72f65b33f0796e0c4aa1ae199f7a69c0581dec36c5ef92986a0
+        size: 216900098
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
       - type: file
         path: antigravity-wrapper
+      - type: file
+        path: ../_shared/sdk-extension-launcher.sh
       - type: file
         path: com.google.Antigravity.desktop
       - type: file

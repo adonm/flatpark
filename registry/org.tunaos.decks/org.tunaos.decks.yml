@@ -1,0 +1,64 @@
+id: org.tunaos.decks
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: decks
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # The app's own id on the session bus (GApplication single instance). As
+  # upstream's manifest.
+  - --own-name=org.tunaos.decks
+  - --filesystem=xdg-documents
+  # FLATPARK_ADD: Granted since the package was added (#1033), for images
+  # placed on slides.
+  - --filesystem=xdg-pictures
+  # Presenting into a call: Decks talks to Mandelbrot's bus name (upstream
+  # #2208).
+  - --talk-name=org.tunaos.mandelbrot
+modules:
+  - name: decks
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 decks-wrapper /app/bin/decks
+      - install -Dm644 org.tunaos.decks.desktop /app/share/applications/org.tunaos.decks.desktop
+      - install -Dm644 org.tunaos.decks.gschema.xml /app/share/glib-2.0/schemas/org.tunaos.decks.gschema.xml
+      - glib-compile-schemas /app/share/glib-2.0/schemas/
+      - install -Dm644 org.tunaos.decks.metainfo.xml /app/share/metainfo/org.tunaos.decks.metainfo.xml
+      - install -Dm644 org.tunaos.decks.svg /app/share/icons/hicolor/scalable/apps/org.tunaos.decks.svg
+      # SearchProvider2 + D-Bus activation, as upstream ships them; without
+      # these in /app/share the shell never sees the provider (#1981).
+      - install -Dm644 org.tunaos.decks.search-provider.ini /app/share/gnome-shell/search-providers/org.tunaos.decks.search-provider.ini
+      - install -Dm644 org.tunaos.decks.service /app/share/dbus-1/services/org.tunaos.decks.service
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: decks.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/tuna-os/gtk-office-suite/releases/download/v2.1.129/decks-x86_64.tar.gz
+        sha256: 9f54dfc54807b07469abbd0bc3fa74ef3433fef4a02840c53a67faee1d8040d6
+        size: 3902947
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: decks-wrapper
+      - type: file
+        path: org.tunaos.decks.desktop
+      - type: file
+        path: org.tunaos.decks.gschema.xml
+      - type: file
+        path: org.tunaos.decks.metainfo.xml
+      - type: file
+        path: org.tunaos.decks.svg
+      - type: file
+        path: org.tunaos.decks.search-provider.ini
+      - type: file
+        path: org.tunaos.decks.service

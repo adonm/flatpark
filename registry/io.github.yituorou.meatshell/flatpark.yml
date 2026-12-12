@@ -7,11 +7,12 @@ build:
   manifest: io.github.yituorou.meatshell.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: Development
   # yituorou, MeatShell's author and repo owner, approved the FlatPark listing
   # in yituorou/meatshell#394 - "可以的，非常感谢你的贡献". Row in
-  # docs/upstream-approvals.md cites the same comment.
+  # docs/reference/upstream-approvals.md cites the same comment.
   upstream_approved: true
   tags:
     - Terminal
@@ -21,7 +22,27 @@ catalog:
     - Rust
 update:
   command: ./resolve-update.sh
+# The update sweep fetches this file from source_url's default branch and opens
+# an issue when its finish-args or modules differ. It does not edit this package.
+upstream:
+  manifest: packaging/flatpak/io.github.yituorou.meatshell.yml
+  accept_missing_modules:
+    # FreeRDP for RDP sessions; not shipped here (see x11 above).
+    - freerdp
 policy:
   proprietary: false
-  extra_data_first: true
-  dangerous_permissions: []
+  dangerous_permissions:
+    - permission: --device=all
+      reason: >-
+        For serial-port sessions to routers, boards and other devices
+        (/dev/ttyUSB*, /dev/ttyACM*); upstream's own Flatpak grants the same.
+        Flatpak has no narrower grant for serial ports, so this reaches every
+        device.
+
+# What this package does around the vendor's build; shown on the site as the
+# packaging level. See docs/packagers/playbook.md (golden rule 1).
+packaging:
+  - kind: seeded-config
+    detail:
+      en: "On first launch, turns off meatshell's update check; Flatpak delivers updates instead."
+      zh-Hans: "首次启动时关闭 meatshell 的更新检查，改由 Flatpak 负责更新。"

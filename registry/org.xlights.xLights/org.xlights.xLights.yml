@@ -89,17 +89,17 @@ modules:
         filename: appimage-tools.tar.xz
         only-arches:
           - x86_64
-        url: https://github.com/flatpark/prebuilt/releases/download/appimage-tools-v2/appimage-tools-appimage-tools-v2-fd-26.08-x86_64.tar.xz
-        sha256: 01ff0b363031060c3d9877bc61b026a1a7422308fd9e5cfda53cc24971b12304
-        size: 57220
+        url: https://github.com/flatpark/prebuilt/releases/download/appimage-tools-v3/appimage-tools-appimage-tools-v3-fd-26.08-x86_64.tar.xz
+        sha256: 2ad7847e871c2f7f24506ecf202ea971ab684aaa457e2f6a594f6bfac96f1297
+        size: 57508
       # BEGIN MANAGED EXTRA-DATA
       - type: extra-data
         filename: xlights.AppImage
         only-arches:
           - x86_64
-        url: https://github.com/xLightsSequencer/xLights/releases/download/2026.17/xLights-2026.17-x86_64.AppImage
-        sha256: 90a981be5409dd0e895d08de91edd6060e113f80cec7be5ffc67e545c97a58f6
-        size: 130349560
+        url: https://github.com/xLightsSequencer/xLights/releases/download/2026.22/xLights-2026.22-x86_64.AppImage
+        sha256: c3a6f1565b71338ec3b1405da91dde3e08a4559e86cca3462bae2fedc230b872
+        size: 143317496
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

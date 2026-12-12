@@ -9,7 +9,7 @@
     <name>Akira Fukushima and Whalebird contributors</name>
   </developer>
   <url type="homepage">https://whalebird.social/</url>
-  <url type="bugtracker">https://github.com/h3poteto/whalebird-desktop/issues</url>
+  <url type="bugtracker">https://github.com/flatpark/flatpark/issues</url>
   <url type="vcs-browser">https://github.com/h3poteto/whalebird-desktop</url>
   <url type="translate">https://crowdin.com/project/whalebird-desktop</url>
   <description>
@@ -48,6 +48,9 @@
     <binary>whalebird</binary>
   </provides>
   <releases>
+    <release version="6.3.1" date="2026-10-29">
+      <description></description>
+    </release>
     <release version="6.3.0" date="2026-05-02">
       <description></description>
     </release>

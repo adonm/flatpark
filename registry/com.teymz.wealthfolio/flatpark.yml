@@ -1,0 +1,29 @@
+id: com.teymz.wealthfolio
+name: Wealthfolio
+summary: Private, local-first tracker for investments, net worth and spending
+website: https://wealthfolio.app
+source_url: https://github.com/wealthfolio/wealthfolio
+build:
+  manifest: com.teymz.wealthfolio.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: Office
+  upstream_approved: false
+  tags:
+    - Finance
+    - Investments
+    - Portfolio
+    - Budget
+    - Tauri
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --talk-name=org.freedesktop.secrets
+      reason: >-
+        Wealthfolio keeps the key that encrypts your finance profile, and your
+        sync credentials, in the system keyring (GNOME Keyring and other Secret
+        Service keyrings); without it the profile can't be opened.

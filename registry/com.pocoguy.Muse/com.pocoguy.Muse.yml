@@ -1,0 +1,96 @@
+id: com.pocoguy.Muse
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: mixtapes
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # GTK window, GPU rendering and shared-memory X11 fallback.
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # YouTube Music streaming, artwork, lyrics and scrobbling; audio output.
+  - --share=network
+  - --socket=pulseaudio
+  # Downloads and local playback use the user's Music directory.
+  - --filesystem=xdg-music
+  # FLATPARK_DROP: The whole session bus, for MPRIS: it reaches
+  # org.freedesktop.Flatpak too, a way out of the sandbox. The metainfo
+  # documents the override for pausing other players.
+  # - --socket=session-bus
+  # Media keys and desktop now-playing integration, without a full session bus.
+  # FLATPARK_ADD: The one MPRIS name the app registers, in place of the whole
+  # session bus.
+  - --own-name=org.mpris.MediaPlayer2.Mixtapes
+  # Discord Rich Presence: the socket of a native Discord client, of Discord
+  # installed as a Flatpak, and of Vesktop installed as a Flatpak. Flatpak
+  # exposes only paths that exist at launch, so the Flatpak clients' folders
+  # are created up front and Presence connects when Discord starts after
+  # Mixtapes (upstream #162). As upstream's manifest.
+  - --filesystem=xdg-run/app/com.discordapp.Discord:create
+  - --filesystem=xdg-run/.flatpak/dev.vencord.Vesktop/xdg-run:create
+  - --filesystem=xdg-run/discord-ipc-0
+  # Keeps the sandbox's whole home under ~/.var/app/com.pocoguy.Muse, as
+  # upstream's manifest.
+  - --persist=.
+  - --env=OPENSSL_CONF=/app/extra/openssl-4/etc/openssl.cnf
+modules:
+  - name: mixtapes
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 mixtapes-wrapper /app/bin/mixtapes
+      - install -Dm644 com.pocoguy.Muse.desktop /app/share/applications/com.pocoguy.Muse.desktop
+      - install -Dm644 com.pocoguy.Muse.metainfo.xml /app/share/metainfo/com.pocoguy.Muse.metainfo.xml
+      - install -Dm644 com.pocoguy.Muse.svg /app/share/icons/hicolor/scalable/apps/com.pocoguy.Muse.svg
+    sources:
+      # The app, then two downloads it bundles that have releases of their own;
+      # resolve-update.sh resolves all three and keeps the app first:
+      # - yt-dlp_linux: upstream's fallback resolver/downloader; the standalone
+      #   build includes EJS.
+      # - node.tar.xz: the newest Node.js 24 LTS, the JavaScript runtime for
+      #   yt-dlp's YouTube signature extraction.
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: mixtapes.tar.zst
+        only-arches:
+          - x86_64
+        url: https://github.com/m-obeid/Mixtapes/releases/download/2026-12-06.0/mixtapes-2026-12-06.0-x86_64.tar.zst
+        sha256: e7fc7ba6bda7aeb135051f26a92547adb06416e11e4cd7b3ba0bfe01f79a6070
+        size: 27249256
+      - type: extra-data
+        filename: yt-dlp_linux
+        only-arches:
+          - x86_64
+        url: https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_linux
+        sha256: babeaad74de6d6457ea026b3934fff8de57e0d65a353d93895957af07c427046
+        size: 41146552
+      - type: extra-data
+        filename: node.tar.xz
+        only-arches:
+          - x86_64
+        url: https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz
+        sha256: e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
+        size: 32331820
+      # END MANAGED EXTRA-DATA
+      # Upstream builds on an OpenSSL 4 host since 2026-10-31.2: the binary needs
+      # libssl.so.4/libcrypto.so.4, which GNOME 51 (OpenSSL 3) lacks.
+      - type: extra-data
+        filename: openssl-4.tar.xz
+        only-arches: [x86_64]
+        url: https://github.com/flatpark/prebuilt/releases/download/openssl-4-v1/openssl-4-openssl-4-v1-fd-26.08-x86_64.tar.xz
+        sha256: 633490405edcf3772d774009852e547fad0f27fd6639af5319058671b703ec16
+        size: 2274248
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: mixtapes-wrapper
+      - type: file
+        path: com.pocoguy.Muse.desktop
+      - type: file
+        path: com.pocoguy.Muse.metainfo.xml
+      - type: file
+        path: com.pocoguy.Muse.svg

@@ -1,0 +1,71 @@
+id: io.github.yt_dlp.yt_dlp
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: yt-dlp
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # Fetch media and metadata from the requested websites.
+  - --share=network
+  # Downloads land in the working directory, as upstream does: the whole home
+  # folder, so it is the real one. The menu launcher saves to Downloads.
+  - --filesystem=home
+  - --env=DENO_NO_UPDATE_CHECK=1
+modules:
+  - name: yt-dlp
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 yt-dlp-wrapper /app/bin/yt-dlp
+      - install -Dm755 yt-dlp-desktop /app/bin/yt-dlp-desktop
+      - install -Dm644 io.github.yt_dlp.yt_dlp.desktop /app/share/applications/io.github.yt_dlp.yt_dlp.desktop
+      - install -Dm644 io.github.yt_dlp.yt_dlp.metainfo.xml /app/share/metainfo/io.github.yt_dlp.yt_dlp.metainfo.xml
+      - install -Dm644 io.github.yt_dlp.yt_dlp.svg /app/share/icons/hicolor/scalable/apps/io.github.yt_dlp.yt_dlp.svg
+    sources:
+      # yt-dlp, then Deno, the JavaScript runtime it uses for YouTube. Deno is a
+      # support tool with its own releases; resolve-update.sh resolves both and
+      # update-pins.mjs re-pins Deno without a new yt-dlp <release>.
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: yt-dlp.zip
+        only-arches:
+          - x86_64
+        url: https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_linux.zip
+        sha256: a8ecb0d968723bfadfe7df1f68153ac9e95f61beec5382b0f5059081b66969f3
+        size: 41213724
+      - type: extra-data
+        filename: yt-dlp.zip
+        only-arches:
+          - aarch64
+        url: https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_linux_aarch64.zip
+        sha256: 8e6009b3e511786531c1a34d33f8d6e0b77ac2821a2d345a5052010e6de1d71b
+        size: 40804575
+      - type: extra-data
+        filename: deno.zip
+        only-arches:
+          - x86_64
+        url: https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-unknown-linux-gnu.zip
+        sha256: 96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909
+        size: 43134427
+      - type: extra-data
+        filename: deno.zip
+        only-arches:
+          - aarch64
+        url: https://github.com/denoland/deno/releases/download/v2.9.9/deno-aarch64-unknown-linux-gnu.zip
+        sha256: 038787cef2029b4c8260abfea17bbfd7b7af2d62e023d4d629d0006848c36df1
+        size: 40977444
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: yt-dlp-wrapper
+      - type: file
+        path: yt-dlp-desktop
+      - type: file
+        path: io.github.yt_dlp.yt_dlp.desktop
+      - type: file
+        path: io.github.yt_dlp.yt_dlp.metainfo.xml
+      - type: file
+        path: io.github.yt_dlp.yt_dlp.svg

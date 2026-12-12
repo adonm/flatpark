@@ -7,6 +7,7 @@ build:
   manifest: com.xerahs.XerahS.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: Graphics
   upstream_approved: true
@@ -18,7 +19,17 @@ catalog:
     - ShareX
 update:
   command: ./resolve-update.sh
+# The update sweep fetches this file from source_url's default branch and opens
+# an issue when its finish-args or modules differ. It does not edit this package.
+upstream:
+  manifest: flatpak/com.xerahs.XerahS.yml
 policy:
   proprietary: false
-  extra_data_first: true
-  dangerous_permissions: []
+  dangerous_permissions:
+    # See docs/packagers/permissions.md#the-pipewire-socket.
+    - permission: --filesystem=xdg-run/pipewire-0
+      reason: >-
+        Screen recording on Wayland: XerahS records the stream the screen-share
+        portal creates through a GStreamer helper, which can only reach it over
+        PipeWire's own socket. That socket also reaches every camera and other
+        apps' video streams without asking.

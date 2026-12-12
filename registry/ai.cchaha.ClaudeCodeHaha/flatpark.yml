@@ -7,6 +7,7 @@ build:
   manifest: ai.cchaha.ClaudeCodeHaha.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: AI
   upstream_approved: true
@@ -20,5 +21,9 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
-  dangerous_permissions: []
+  dangerous_permissions:
+    - permission: --talk-name=org.freedesktop.secrets
+      reason: >-
+        Claude Code Haha is an Electron app: it encrypts the model provider
+        credentials it saves with Electron's safeStorage, whose key is kept in
+        the system keyring (GNOME Keyring and other Secret Service keyrings).

@@ -1,5 +1,6 @@
 id: net.aiuo.pi-desktop
-runtime: org.freedesktop.Platform
+# The SDK provides Git and development tools for agent commands in the sandbox.
+runtime: org.freedesktop.Sdk
 runtime-version: "26.08"
 sdk: org.freedesktop.Sdk
 # Electron app: layer in the Electron base app, which ships zypak. zypak
@@ -18,7 +19,7 @@ finish-args:
   # own ffmpeg/ANGLE/SwiftShader, app.asar, the bundled agent runtime and the
   # Rust host-core binary; the GTK3, NSS, NSPR, CUPS, ATK, gbm, X11 and
   # libasound stacks the launcher links come from the runtime
-  # (org.freedesktop.Platform 26.08 — the launcher's full DT_NEEDED set is the
+  # (org.freedesktop.Sdk 26.08 — the launcher's full DT_NEEDED set is the
   # standard one every Electron package here was verified against; the
   # host-core binary links only the C runtime).
   - --share=ipc
@@ -35,6 +36,9 @@ finish-args:
   - --socket=pulseaudio
   # Desktop notifications for finished agent runs and approval prompts.
   - --talk-name=org.freedesktop.Notifications
+  # Let SDK Git read the user's identity and settings without modifying them.
+  - --filesystem=~/.gitconfig:ro
+  - --filesystem=xdg-config/git:ro
   # The tray needs a PID-specific D-Bus own-name. A fake PID made orderly
   # shutdown fail in testing, so the PID shim and tray-specific D-Bus grants
   # are removed; the tray is unavailable in this sandbox configuration.
@@ -59,6 +63,7 @@ modules:
     build-commands:
       - install -Dm755 apply_extra.sh /app/bin/apply_extra
       - install -Dm755 pi-desktop-wrapper /app/bin/pi-desktop
+      - install -Dm755 sdk-extension-launcher.sh /app/bin/flatpark-sdk-extension-launcher
       - install -Dm644 net.aiuo.pi-desktop.desktop /app/share/applications/net.aiuo.pi-desktop.desktop
       - install -Dm644 net.aiuo.pi-desktop.metainfo.xml /app/share/metainfo/net.aiuo.pi-desktop.metainfo.xml
       - install -Dm644 net.aiuo.pi-desktop.png /app/share/icons/hicolor/512x512/apps/net.aiuo.pi-desktop.png
@@ -68,14 +73,23 @@ modules:
         filename: pi-desktop.deb
         only-arches:
           - x86_64
-        url: https://github.com/vastsa/PI-Desktop/releases/download/v0.15.10/pi-desktop_0.15.10_amd64.deb
-        sha256: 3fb984f6a7b148540d215032d031c6b454fe34bea30afcf72c4638aff0af6513
-        size: 119337480
+        url: https://github.com/vastsa/PI-Desktop/releases/download/v0.24.0/pi-desktop_0.24.0_amd64.deb
+        sha256: 47ffebf6532621d41db50254271b1599af07bf134e1d70107aa1c4f8d5f1879f
+        size: 122783756
+      - type: extra-data
+        filename: pi-desktop.deb
+        only-arches:
+          - aarch64
+        url: https://github.com/vastsa/PI-Desktop/releases/download/v0.24.0/pi-desktop_0.24.0_arm64.deb
+        sha256: c2ddbd0e4c36ca5663397e7a8cb20f6f3ea1b8502de7c4a4df3cd91c4dfc264b
+        size: 115591600
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
       - type: file
         path: pi-desktop-wrapper
+      - type: file
+        path: ../_shared/sdk-extension-launcher.sh
       - type: file
         path: net.aiuo.pi-desktop.desktop
       - type: file

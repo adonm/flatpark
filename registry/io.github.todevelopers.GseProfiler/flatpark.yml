@@ -18,7 +18,8 @@ catalog:
     - GTK4
 update:
   command: ./resolve-update.sh
+upstream:
+  manifest: build-aux/io.github.todevelopers.GseProfiler.yml
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

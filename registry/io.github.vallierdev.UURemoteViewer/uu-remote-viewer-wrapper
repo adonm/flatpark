@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+# This package installs upstream's viewer only: the window that signs into a UU
+# Remote account and controls other devices. The host half of the same release
+# (this computer being controlled) needs desktop capture, input injection, PAM
+# and a systemd user service, none of which a Flatpak sandbox provides, so it is
+# not exposed as an entry point.
+
+exec /app/extra/viewer/uuremote-viewer ui "$@"

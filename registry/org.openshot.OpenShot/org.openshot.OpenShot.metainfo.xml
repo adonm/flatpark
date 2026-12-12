@@ -10,7 +10,7 @@
     <name>OpenShot Studios, LLC</name>
   </developer>
   <url type="homepage">https://www.openshot.org/</url>
-  <url type="bugtracker">https://github.com/OpenShot/openshot-qt/issues</url>
+  <url type="bugtracker">https://github.com/flatpark/flatpark/issues</url>
   <url type="help">https://www.openshot.org/user-guide/</url>
   <url type="donation">https://www.openshot.org/donate/</url>
   <url type="vcs-browser">https://github.com/OpenShot/openshot-qt</url>
@@ -58,6 +58,15 @@
     <keyword>FFmpeg</keyword>
   </keywords>
   <releases>
+    <release version="4.3.0" date="2026-12-07">
+      <description></description>
+    </release>
+    <release version="4.1.1" date="2026-11-02">
+      <description></description>
+    </release>
+    <release version="4.1.0" date="2026-10-31">
+      <description></description>
+    </release>
     <release version="4.0.1" date="2026-09-27">
       <description></description>
     </release>

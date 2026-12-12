@@ -1,0 +1,24 @@
+id: org.comfy.ComfyDesktop
+name: Comfy Desktop
+summary: Install and manage isolated ComfyUI environments
+website: https://www.comfy.org/
+source_url: https://github.com/Comfy-Org/Comfy-Desktop
+build:
+  manifest: org.comfy.ComfyDesktop.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64]
+catalog:
+  category: AI
+  stars_repo: Comfy-Org/ComfyUI
+  tags: [ComfyUI, Image generation, Python, CUDA]
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --device=all
+      reason: >-
+        Image generation on NVIDIA GPUs runs through CUDA, which needs the
+        /dev/nvidia* device nodes that the GPU-only grant leaves out. This also
+        reaches every other device, such as webcams and USB devices.

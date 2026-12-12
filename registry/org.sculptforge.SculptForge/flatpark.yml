@@ -1,0 +1,37 @@
+id: org.sculptforge.SculptForge
+name: SculptForge
+summary: Digital sculpting for artists and game pipelines
+website: https://sculptforge.app/
+source_url: https://github.com/islandmed/SculptForge
+build:
+  manifest: org.sculptforge.SculptForge.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: Graphics
+  upstream_approved: true
+  tags:
+    - 3DGraphics
+    - Sculpting
+    - Modeling
+update:
+  command: ./resolve-update.sh
+# The update sweep fetches this file from source_url's default branch and opens
+# an issue when its finish-args or modules differ. It does not edit this package.
+upstream:
+  manifest: packaging/flatpak/org.sculptforge.SculptForge.yml
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --filesystem=home
+      reason: >-
+        A model names textures and other files beside it (.obj with .mtl, .gltf
+        with .bin, OpenUSD layers), which a file-chooser grant for the one file
+        you pick doesn't cover.
+    - permission: --device=all
+      reason: >-
+        SculptForge reads a SpaceMouse as a joystick from /dev/input; the
+        narrower input grant would stop it installing on Flatpak before 1.15.6.
+        This also reaches every other device; upstream's own Flatpak grants the
+        same.

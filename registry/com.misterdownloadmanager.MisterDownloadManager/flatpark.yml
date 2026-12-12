@@ -1,0 +1,25 @@
+id: com.misterdownloadmanager.MisterDownloadManager
+name: Mister Download Manager
+summary: Multi-connection download manager with BitTorrent, written in Rust
+website: https://misterdownloadmanager.com
+source_url: https://github.com/anefzaoui/misterdownloadmanager
+build:
+  manifest: com.misterdownloadmanager.MisterDownloadManager.yml
+  branch: stable
+  mode: extra-data
+catalog:
+  category: Network
+  tags:
+    - Download
+    - FileTransfer
+    - BitTorrent
+    - IDM
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --talk-name=org.freedesktop.secrets
+      reason: >-
+        Mister Download Manager keeps the logins you save for download sites in
+        the system keyring (GNOME Keyring and other Secret Service keyrings).
