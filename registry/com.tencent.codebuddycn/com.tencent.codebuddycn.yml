@@ -80,9 +80,9 @@ modules:
         filename: codebuddy-amd64.deb
         only-arches:
           - x86_64
-        url: https://download.codebuddy.cn/aiide/linux-x64/CodeBuddy-linux-x64-4.12.0.37847260-b4c35ed0-cn.deb
-        sha256: 1d6d88eb13bb04f4953fc3702130f28cd8bb8b0a5688cd5023230ff2cfcdf7f0
-        size: 158765152
+        url: https://download.codebuddy.cn/aiide/linux-x64/CodeBuddy-linux-x64-5.0.0.45707234-80058dbc-cn.deb
+        sha256: f425bb0e5b52d8c77ed8f891acff4088d186227a1182db03bac2472dd7f45104
+        size: 253385520
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
