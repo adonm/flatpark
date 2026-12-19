@@ -68,9 +68,9 @@ modules:
         filename: helixnotes.deb
         only-arches:
           - x86_64
-        url: https://download.helixnotes.com/releases/v1.3.5/HelixNotes_1.3.5_amd64.deb
-        sha256: 01966095b442aff81d9040a3c950d7affee9f67982bc8efa4341566a061efa06
-        size: 14786832
+        url: https://download.helixnotes.com/releases/v1.3.9/HelixNotes_1.3.9_amd64.deb
+        sha256: bdbf6b562300f8aff092d2d0a42ce97000ccf9e2dc11935175c50ef17c6e8691
+        size: 18895292
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
