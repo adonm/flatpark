@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+# Device communication uses the host daemon through the granted /run/usbmuxd.
+exec /app/extra/me.nabdev.iloader "$@"

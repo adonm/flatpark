@@ -1,0 +1,141 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Topbar from '../../../components/Topbar.astro';
+import AppCard from '../../../components/AppCard.astro';
+import CollectionIcons from '../../../components/CollectionIcons.astro';
+import Icon from '../../../components/Icon.astro';
+import { loadApps, loadCatalog } from '../../../lib/data.mjs';
+import { installAllCmd, loadCollections, localized } from '../../../lib/collections.mjs';
+import { pathsForLocales } from '../../../i18n/paths.mjs';
+import { getLangFromUrl, localizePath, useTranslations } from '../../../i18n';
+
+export function getStaticPaths() {
+  const apps = loadApps();
+  return pathsForLocales(() =>
+    loadCollections(apps).map((collection) => ({ params: { slug: collection.slug }, props: { collection } })),
+  );
+}
+
+const { collection } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const { repo } = loadCatalog();
+const summary = localized(collection.summary, lang);
+const installCmd = installAllCmd(collection, repo.remoteName);
+const count = collection.apps.length;
+// One group needs no heading of its own: the page title already names it.
+const showGroupTitles = collection.groups.length > 1;
+---
+
+<Base
+  title={t('collection.title', { name: collection.name, repo: repo.title })}
+  description={t('collection.meta', { name: collection.suite, count, repo: repo.title })}
+>
+  <Topbar repo={repo} />
+  <main>
+    <div class="mx-auto max-w-6xl px-5 pt-6 text-sm text-muted">
+      <a href={localizePath('/collections/', lang)} data-back-link class="inline-flex items-center gap-1.5 transition hover:text-ink">
+        <Icon name="arrow-left" size={14} strokeWidth={2} />
+        <span data-back-label>{t('collections.all')}</span>
+      </a>
+    </div>
+
+    <!-- header -->
+    <section class="mx-auto max-w-6xl px-5 pt-4">
+      <div class="rounded-2xl border border-line bg-surface p-6 md:p-8">
+        <span class="text-[11px] font-extrabold tracking-widest text-brand uppercase">{t('collection.kicker')}</span>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">{collection.name}</h1>
+        <p class="mt-1 text-sm font-semibold text-muted">{t('collection.count', { count })}</p>
+        {summary && <p class="mt-3 max-w-3xl text-muted">{summary}</p>}
+        {collection.howto && (
+          <p class="mt-2 text-sm">
+            <a href={localizePath(collection.howto.url, lang)} class="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+              <span>{localized(collection.howto.label, lang)}</span>
+              <Icon name="arrow-right" size={14} strokeWidth={2} />
+            </a>
+          </p>
+        )}
+        <div class="mt-5">
+          <CollectionIcons apps={collection.apps} size={48} wrap />
+        </div>
+
+        <div class="mt-6">
+          <!-- Copies the long one-liner instead of printing it, matching the app detail Install pill. -->
+          <div class="relative inline-flex" data-install>
+            <div
+              data-install-pill
+              class="inline-flex h-11 overflow-hidden rounded-xl bg-brand text-white shadow-xs will-change-transform select-none"
+            >
+              <button
+                type="button"
+                class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 px-6 text-[15px] font-semibold text-white outline-none focus-visible:bg-white/12"
+                data-install-copy={installCmd}
+              >
+                <span class="grid h-4 w-4 shrink-0 place-items-center" aria-hidden="true">
+                  <Icon name="copy" size={16} strokeWidth={2} class="install-icon-copy" />
+                  <Icon name="check" size={16} strokeWidth={2.5} class="install-icon-check" />
+                </span>
+                <span class="inline-grid overflow-hidden text-center leading-tight">
+                  <span class="install-label-default" data-install-label>{t('collection.install_all', { count })}</span>
+                  <span class="install-label-copied" data-install-copied aria-hidden="true">{t('action.copied_install')}</span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-muted">
+            {t('collection.setup_hint', { repo: repo.title })}{' '}
+            <a href={localizePath('/docs/users/setup/', lang)} class="inline-flex items-center gap-1 text-brand hover:underline">
+              <span>{t('collection.setup_link')}</span>
+              <Icon name="arrow-right" size={13} strokeWidth={2} />
+            </a>
+          </p>
+        </div>
+
+        <p class="mt-6 border-t border-line pt-4 text-xs text-muted">
+          {collection.upstream
+            ? t('collection.disclaimer', { name: collection.name, repo: repo.title })
+            : t('collection.disclaimer.mixed', { repo: repo.title })}
+          {collection.upstream && (
+            <>
+              {' '}
+              <a href={collection.upstream} class="inline-flex items-center gap-1 text-brand hover:underline" rel="noopener">
+                <span>{t('collection.upstream', { name: collection.name })}</span>
+                <Icon name="arrow-right" size={13} strokeWidth={2} />
+              </a>
+            </>
+          )}
+        </p>
+      </div>
+    </section>
+
+    <!-- members -->
+    <section class="mx-auto max-w-6xl px-5 pt-8 pb-12">
+      {collection.groups.map((group) => (
+        <div class="mb-8">
+          {showGroupTitles && (
+            <h2 class="mb-3 text-lg font-extrabold tracking-tight">{localized(group.title, lang)}</h2>
+          )}
+          {group.summary && <p class="-mt-1 mb-3 max-w-3xl text-sm text-muted">{localized(group.summary, lang)}</p>}
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-4">
+            {group.apps.map((app) => <AppCard app={app} />)}
+          </div>
+        </div>
+      ))}
+
+      {collection.upcoming.length > 0 && (
+        <div class="rounded-2xl border border-dashed border-line p-5">
+          <h2 class="text-sm font-bold">{t('collection.upcoming')}</h2>
+          <p class="mt-1 text-sm text-muted">
+            {collection.upcoming.map((u, i) => (
+              <>
+                {i > 0 && ' · '}
+                {u.url ? <a href={u.url} class="font-semibold text-ink hover:text-brand" rel="noopener">{u.name}</a> : <span class="font-semibold text-ink">{u.name}</span>}
+              </>
+            ))}
+          </p>
+          <p class="mt-1 text-xs text-muted">{t('collection.upcoming.body')}</p>
+        </div>
+      )}
+    </section>
+  </main>
+</Base>

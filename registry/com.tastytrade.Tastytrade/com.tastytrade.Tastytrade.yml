@@ -1,0 +1,55 @@
+id: com.tastytrade.Tastytrade
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '26.08'
+command: tastytrade
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # The trading platform needs network access and a graphical display.
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  # Electron renders the interface using the GPU.
+  - --device=dri
+  - --unset-env=ELECTRON_RUN_AS_NODE
+modules:
+  - name: tastytrade
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 tastytrade-wrapper /app/bin/tastytrade
+      - install -Dm644 com.tastytrade.Tastytrade.desktop /app/share/applications/com.tastytrade.Tastytrade.desktop
+      - install -Dm644 com.tastytrade.Tastytrade.metainfo.xml /app/share/metainfo/com.tastytrade.Tastytrade.metainfo.xml
+      - install -Dm644 com.tastytrade.Tastytrade.png /app/share/icons/hicolor/512x512/apps/com.tastytrade.Tastytrade.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: tastytrade.deb
+        only-arches:
+          - x86_64
+        url: https://download.tastytrade.com/desktop-2.0/tastytrade-linux-amd64-0.84.0.deb
+        sha256: 9e77664499165e93b885302c46bdb633be9ae4ed39bf3404df91655ef81df7c1
+        size: 134242256
+      - type: extra-data
+        filename: tastytrade.deb
+        only-arches:
+          - aarch64
+        url: https://download.tastytrade.com/desktop-2.0/tastytrade-linux-arm64-0.84.0.deb
+        sha256: 23b7ef1b6765212b617656280513a8f7f6e802720ea34794a0ab2d8666aa6036
+        size: 129149964
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: tastytrade-wrapper
+      - type: file
+        path: com.tastytrade.Tastytrade.desktop
+      - type: file
+        path: com.tastytrade.Tastytrade.metainfo.xml
+      - type: file
+        path: com.tastytrade.Tastytrade.png

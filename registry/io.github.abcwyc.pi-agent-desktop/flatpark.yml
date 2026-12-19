@@ -20,6 +20,16 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions:
-    - --talk-name=org.freedesktop.Flatpak
+    - permission: --talk-name=org.freedesktop.Flatpak
+      reason: >-
+        Tools unavailable in the sandbox can run on the host through flatpak-spawn.
+        This permission lets the app run any command on the host with your user's access.
+
+# What this package does around the vendor's build; shown on the site as the
+# packaging level. See docs/packagers/playbook.md (golden rule 1).
+packaging:
+  - kind: host-command
+    detail:
+      en: "Tools unavailable in the sandbox can run through the host-command bridge (flatpak-spawn) with your user's access."
+      zh-Hans: "沙箱内没有的工具可以通过宿主命令桥（flatpak-spawn）在宿主系统上运行，拥有当前用户的权限。"

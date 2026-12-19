@@ -1,0 +1,43 @@
+id: io.github.leejet.StableDiffusionCpp.CPU
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: sd-server
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # Serve the embedded Web UI and HTTP API on loopback.
+  - --share=network
+modules:
+  - name: stable-diffusion
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 sd-server-wrapper /app/bin/sd-server
+      - install -Dm755 sd-cli-wrapper /app/bin/sd-cli
+      - install -Dm644 io.github.leejet.StableDiffusionCpp.CPU.desktop /app/share/applications/io.github.leejet.StableDiffusionCpp.CPU.desktop
+      - install -Dm644 io.github.leejet.StableDiffusionCpp.CPU.metainfo.xml /app/share/metainfo/io.github.leejet.StableDiffusionCpp.CPU.metainfo.xml
+      - install -Dm644 io.github.leejet.StableDiffusionCpp.CPU.png /app/share/icons/hicolor/512x512/apps/io.github.leejet.StableDiffusionCpp.CPU.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: sd.zip
+        only-arches:
+          - x86_64
+        url: https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1265-7138cbe/sd-master-7138cbe-bin-Linux-Ubuntu-24.04-x86_64.zip
+        sha256: fbef783a8ef2691d7c69be41697c1b7dbe50846a8b8daf5d2fdc0736832fb8e8
+        size: 35451284
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: sd-server-wrapper
+      - type: file
+        path: sd-cli-wrapper
+      - type: file
+        path: io.github.leejet.StableDiffusionCpp.CPU.desktop
+      - type: file
+        path: io.github.leejet.StableDiffusionCpp.CPU.metainfo.xml
+      - type: file
+        path: io.github.leejet.StableDiffusionCpp.CPU.png

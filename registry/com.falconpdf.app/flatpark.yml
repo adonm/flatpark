@@ -9,16 +9,18 @@ build:
   mode: extra-data
 catalog:
   category: Office
-  upstream_approved: false
+  upstream_approved: true
   tags:
     - PDF
     - Viewer
     - Editor
     - eBook
     - Annotation
+    - Merge
+    - Split
+    - EPUB
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: true
-  extra_data_first: true
   dangerous_permissions: []

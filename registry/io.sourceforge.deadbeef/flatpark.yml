@@ -14,9 +14,9 @@ catalog:
     - Player
     - Music
     - GTK
+    - FLAC
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

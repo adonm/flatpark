@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+# ZFileSync is a single Tauri (WebKitGTK) binary staged by apply_extra at
+# /app/extra/dev.zfilesync.app. It links only against libraries in
+# org.gnome.Platform and dlopens libayatana-appindicator3 for its tray, which
+# the manifest builds into /app/lib. Its settings and the pair database live
+# under XDG_DATA_HOME / XDG_CONFIG_HOME, which Flatpak points into
+# ~/.var/app/dev.zfilesync.app.
+
+exec /app/extra/dev.zfilesync.app "$@"

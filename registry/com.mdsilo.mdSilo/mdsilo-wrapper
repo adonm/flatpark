@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+exec /app/extra/mdsilo/com.mdsilo.mdSilo "$@"

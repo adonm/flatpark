@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+# Telegram Drive is a Tauri (WebKitGTK) app staged by apply_extra under
+# /app/extra/telegram-drive/usr. It links only libraries in org.gnome.Platform
+# and dlopens libayatana-appindicator3 for its tray icon, which the manifest's
+# ayatana-stack puts in /app/lib.
+
+exec /app/extra/telegram-drive/usr/bin/com.cameronamer.telegramdrive "$@"

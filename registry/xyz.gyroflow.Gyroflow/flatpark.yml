@@ -9,15 +9,15 @@ build:
   mode: extra-data
 catalog:
   category: AudioVideo
-  upstream_approved: false
+  upstream_approved: true
   tags:
     - Video
     - Stabilization
     - Gyroscope
     - ActionCamera
     - FPV
+    - GoPro
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true

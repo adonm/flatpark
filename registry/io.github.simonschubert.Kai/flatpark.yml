@@ -9,7 +9,7 @@ build:
   mode: extra-data
 catalog:
   category: AI
-  upstream_approved: false
+  upstream_approved: true
   tags:
     - AI
     - Chat
@@ -18,7 +18,10 @@ catalog:
     - MCP
 update:
   command: ./resolve-update.sh
+# The update sweep fetches this file from source_url's default branch and opens
+# an issue when its finish-args or modules differ. It does not edit this package.
+upstream:
+  manifest: flatpak/io.github.simonschubert.Kai.yaml
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

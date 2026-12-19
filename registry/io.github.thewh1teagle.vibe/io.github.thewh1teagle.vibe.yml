@@ -28,6 +28,8 @@ finish-args:
   - --filesystem=xdg-videos
   - --filesystem=xdg-music
   - --filesystem=xdg-download
+  # Use WebKitGTK's non-DMABUF rendering path for reliable rendering in Flatpak.
+  - --env=WEBKIT_DISABLE_DMABUF_RENDERER=1
 modules:
   # The Vibe binary has libxdo.so.3 in DT_NEEDED — enigo links it to type
   # transcribed text into the focused window in dictation mode — and the GNOME
@@ -60,9 +62,9 @@ modules:
         filename: vibe.deb
         only-arches:
           - x86_64
-        url: https://github.com/thewh1teagle/vibe/releases/download/v3.2.2/vibe_3.2.2_amd64.deb
-        sha256: 3759f5ff46388682fbe8e440123cc121dc7b7984f2c62d5997403a7984bd8273
-        size: 37113184
+        url: https://github.com/thewh1teagle/vibe/releases/download/v3.4.0/vibe_3.4.0_amd64.deb
+        sha256: b70dd5037b50dd3cd067427805df61512d6fc350510e0d84f9a28bca7cfe4142
+        size: 36107084
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
