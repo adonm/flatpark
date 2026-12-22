@@ -47,9 +47,9 @@ modules:
         filename: libredb-studio-desktop.deb
         only-arches:
           - x86_64
-        url: https://github.com/libredb/libredb-studio/releases/download/0.17.0/libredb-studio-desktop_0.17.0_amd64.deb
-        sha256: c819816985cdf374b29a49a38f2de37abab0e1948e068bdd8fae71d057da7847
-        size: 121811860
+        url: https://github.com/libredb/libredb-studio/releases/download/2.5.0/libredb-studio-desktop_2.5.0_amd64.deb
+        sha256: 6adb12e9a4bc3f6fa6ba0bdd991a19bddf7ec96110be9a04b31f3940f9866d6d
+        size: 127273406
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
