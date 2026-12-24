@@ -52,9 +52,9 @@ modules:
         filename: longbridgepro.deb
         only-arches:
           - x86_64
-        url: https://assets.lbkrs.com/github/release/longbridge-desktop/stable/longbridge-v0.20.1-linux-x86_64.deb
-        sha256: 5e8038ef35fd45d10dfd3bbbb580a8e3900de0d33157ca3f8e5c183411154c54
-        size: 61024104
+        url: https://assets.lbkrs.com/github/release/longbridge-desktop/stable/longbridge-v1.3.2-g0f826e1-linux-x86_64.deb
+        sha256: dacd80a7904937cbfcee813b26ac479ff5b6e2a0d3b4d55db32faf2f13218942
+        size: 96540684
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
