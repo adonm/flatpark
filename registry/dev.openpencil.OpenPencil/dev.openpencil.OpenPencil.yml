@@ -48,9 +48,9 @@ modules:
         filename: openpencil.deb
         only-arches:
           - x86_64
-        url: https://github.com/open-pencil/open-pencil/releases/download/v0.15.1/OpenPencil_0.15.1_amd64.deb
-        sha256: 20fead42815b6d2a7854b688913becbba5e1ce2a7efb2c6e0a0e2340014571f8
-        size: 17402900
+        url: https://github.com/open-pencil/open-pencil/releases/download/v0.19.0/OpenPencil_0.19.0_amd64.deb
+        sha256: e37333851e5883c32f7b7643ec8d8a446607bfb0b9e73fbe1baf5a1a748cc355
+        size: 23259996
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

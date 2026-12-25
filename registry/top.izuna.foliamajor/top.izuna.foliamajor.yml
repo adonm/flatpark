@@ -48,9 +48,9 @@ modules:
         filename: folia-major.deb
         only-arches:
           - x86_64
-        url: https://github.com/chthollyphile/folia-major/releases/download/v0.7.9/folia-major-0.7.9-linux-amd64.deb
-        sha256: 1947c19b3e02b0a6df246d85c5833d8abf04ecb9366227d05a6515194505791a
-        size: 137188260
+        url: https://github.com/chthollyphile/folia-major/releases/download/v0.8.4/folia-major-0.8.4-linux-amd64.deb
+        sha256: 34940500f354cacdc9f3568a654d5c0770e974eb7b4c0912f4ff440c1bdfd16e
+        size: 249216424
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
