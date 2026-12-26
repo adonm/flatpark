@@ -65,9 +65,9 @@ modules:
         filename: freeoffice.deb
         only-arches:
           - x86_64
-        url: https://www.softmaker.net/down/softmaker-freeoffice-2024_1234-01_amd64.deb
-        sha256: d518ce8058cfae4314f828b3885236aeb964551f3589f2b83d74ef02d80c1e23
-        size: 141930772
+        url: https://www.softmaker.net/down/softmaker-freeoffice-2026_1509-01_amd64.deb
+        sha256: 058c497e29e8f44829a7b9fee8c5b1debb9cea850e534f553c1773f32f39a7fc
+        size: 171097948
       # END MANAGED EXTRA-DATA
       # libXmu is the one library TextMaker, PlanMaker and Presentations link
       # against that the runtime does not ship. scripts/update-debian-pins.mjs

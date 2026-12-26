@@ -70,9 +70,9 @@ modules:
         filename: concat.deb
         only-arches:
           - x86_64
-        url: https://github.com/jub0t/Concat/releases/download/v0.2.5/Concat-0.2.5-linux-x86_64.deb
-        sha256: e93817f911d8e581645786c52ddbadde16abe715b3c3c7a2550ce042313d2828
-        size: 136173506
+        url: https://github.com/jub0t/Concat/releases/download/v0.2.14/Concat-0.2.14-linux-x86_64.deb
+        sha256: 919f78b2defc31f43ccf665010990ccb5f136836c2ef58bff02e657c62e7f9d2
+        size: 157252406
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

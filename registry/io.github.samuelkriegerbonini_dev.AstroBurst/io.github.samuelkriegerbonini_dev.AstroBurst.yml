@@ -39,9 +39,9 @@ modules:
         filename: astroburst.deb
         only-arches:
           - x86_64
-        url: https://github.com/samuelkriegerbonini-dev/AstroBurst/releases/download/v0.6.4.2/AstroBurst_0.6.4_amd64.deb
-        sha256: 9c831f4ac4d8f36c9cd2227edd8de9fd3a480cefc52613c01eaa76b77a96daaf
-        size: 11390860
+        url: https://github.com/samuelkriegerbonini-dev/AstroBurst/releases/download/v0.9.8/AstroBurst_0.9.8_amd64.deb
+        sha256: dc75a481e6f0c15b3801543e428bf79b120607c4bd3e9c6191749f737c689cbf
+        size: 33488084
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
