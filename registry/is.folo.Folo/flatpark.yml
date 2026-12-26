@@ -9,6 +9,7 @@ build:
   mode: extra-data
 catalog:
   category: Network
+  subcategories: [feeds]
   upstream_approved: true
   tags:
     - RSS
@@ -16,9 +17,9 @@ catalog:
     - Reader
     - News
     - Electron
+    - Atom
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

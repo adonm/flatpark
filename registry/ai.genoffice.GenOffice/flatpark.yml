@@ -9,15 +9,18 @@ build:
   mode: extra-data
 catalog:
   category: Office
+  subcategories: [documents]
   tags:
     - Office
     - Documents
     - Spreadsheet
     - Presentation
     - PDF
+    - DOCX
+    - XLSX
+    - PPTX
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

@@ -9,6 +9,7 @@ build:
   mode: extra-data
 catalog:
   category: Graphics
+  subcategories: [photography]
   upstream_approved: false
   tags:
     - Photography
@@ -19,5 +20,4 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

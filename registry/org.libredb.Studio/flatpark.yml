@@ -16,10 +16,12 @@ build:
   manifest: org.libredb.Studio.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: Development
+  subcategories: [databases]
   # LibreDB packages its own application - approved by construction, with the
-  # matching row in docs/upstream-approvals.md citing this submission PR.
+  # matching row in docs/reference/upstream-approvals.md citing this submission PR.
   upstream_approved: true
   tags:
     - Database
@@ -29,9 +31,11 @@ catalog:
     - MongoDB
     - Redis
     - SQLite
+    - Oracle
 update:
   command: ./resolve-update.sh
+upstream:
+  manifest: packaging/flatpark/org.libredb.Studio.yml
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

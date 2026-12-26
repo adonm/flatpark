@@ -7,8 +7,10 @@ build:
   manifest: app.mqttviewer.MQTTViewer.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: Development
+  subcategories: [api-clients]
   upstream_approved: false
   tags:
     - MQTT
@@ -18,7 +20,8 @@ catalog:
     - Debugging
 update:
   command: ./resolve-update.sh
+upstream:
+  manifest: build/linux/flatpak/app.mqttviewer.MQTTViewer.yml
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

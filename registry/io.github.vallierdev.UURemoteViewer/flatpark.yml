@@ -1,0 +1,22 @@
+id: io.github.vallierdev.UURemoteViewer
+name: UU Remote Viewer
+summary: Unofficial Linux viewer for NetEase UU Remote
+website: https://github.com/VallierDev/uu-remote-linux
+source_url: https://github.com/VallierDev/uu-remote-linux
+build:
+  manifest: io.github.vallierdev.UURemoteViewer.yml
+  branch: stable
+  mode: extra-data
+catalog:
+  category: System
+  subcategories: [remote-access]
+  tags:
+    - Remote Desktop
+    - Remote Access
+    - UU
+    - 网易 UU 远程
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions: []

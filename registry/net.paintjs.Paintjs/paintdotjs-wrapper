@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+# paint.js is an Electron app staged by apply_extra to /app/extra/paintdotjs
+# from the upstream Debian package. zypak-wrapper (from the Electron
+# base app) keeps Chromium's sandbox working inside Flatpak.
+unset ELECTRON_RUN_AS_NODE
+
+# No --class: the main window's class and Wayland app_id are the product name,
+# paintdotjs, which the desktop file's StartupWMClass matches.
+launcher="$(cat /app/extra/launcher 2>/dev/null || true)"
+[ -n "$launcher" ] || launcher=paintdotjs
+exec zypak-wrapper "/app/extra/paintdotjs/$launcher" --ozone-platform-hint=auto "$@"

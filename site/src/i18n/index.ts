@@ -8,15 +8,19 @@
 //
 // Dictionaries are per-locale JSON — the format Weblate and friends expect —
 // so community translation can be bolted on later without a migration.
-import en from './locales/en.json';
-import zhHans from './locales/zh-Hans.json';
 
 export { defaultLang, languages, locales, prefixedLocales } from './config.mjs';
 import { defaultLang, languages } from './config.mjs';
 
-export type Lang = 'en' | 'zh-Hans';
+export type Lang = 'en' | 'zh-Hans' | 'de' | 'pt-BR' | 'es' | 'fr' | 'id' | 'nl' | 'it' | 'pl';
 
-const dictionaries: Record<Lang, Record<string, string>> = { en, 'zh-Hans': zhHans };
+// One `locales/<lang>.json` per entry in `config.mjs`; a locale registered
+// there without a dictionary renders in English (see `useTranslations`).
+const dictionaries = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<Record<string, string>>('./locales/*.json', { eager: true, import: 'default' }),
+  ).map(([file, dict]) => [file.replace(/^.*\/|\.json$/g, ''), dict]),
+) as Partial<Record<Lang, Record<string, string>>>;
 
 export const isLang = (value: string): value is Lang => value in languages;
 
@@ -28,7 +32,7 @@ export function getLangFromUrl(url: URL): Lang {
 
 /**
  * Turn a default-locale path into the `lang` equivalent. Paths are written
- * throughout the site in their English form (`/setup/`), and every link goes
+ * throughout the site in their English form (`/apps/`), and every link goes
  * through here so a page never has to know which locale it is rendering as.
  */
 export function localizePath(path: string, lang: Lang): string {
@@ -63,6 +67,15 @@ export function sectionLabel(lang: Lang, slug: string | undefined | null): strin
   return label === key ? slug : label;
 }
 
+/** A subcategory's label (`subsection.<slug>`), or the slug when unmapped. */
+export function subsectionLabel(lang: Lang, slug: string | undefined | null): string {
+  if (!slug) return '';
+  const t = useTranslations(lang);
+  const key = `subsection.${slug}`;
+  const label = t(key);
+  return label === key ? slug : label;
+}
+
 /**
  * Label + detail for one sandbox permission. `enrich.mjs` emits a `key` for the
  * ones it recognises alongside the English `label`/`detail`; anything it could
@@ -91,9 +104,43 @@ export function permissionText(
   return { label, detail };
 }
 
+// Packaging transparency (see site/tools/enrich.mjs packagingOf): the badge
+// colour per level and the localized title/detail of one declared item. A
+// declared `detail` is a per-locale map ({ en, zh-Hans, ... }); a missing
+// locale falls back to English. The derived support-files item has no detail, only `value`.
+export const packagingDot: Record<string, string> = {
+  unmodified: 'bg-emerald-500',
+  adapted: 'bg-slate-400',
+  modified: 'bg-amber-500',
+  reduced: 'bg-red-500',
+};
+
+export function packagingText(
+  lang: Lang,
+  item: { kind: string; detail?: Record<string, string> | null; value?: string },
+): { label: string; detail: string } {
+  const t = useTranslations(lang);
+  const label = t(`pack.kind.${item.kind}`);
+  const detail = item.detail
+    ? (item.detail[lang] ?? item.detail[defaultLang] ?? '')
+    : item.value
+      ? t(`pack.kind.${item.kind}.auto`, { value: item.value })
+      : '';
+  return { label, detail };
+}
+
+/**
+ * A string only if `lang` has its own translation of it — no English fallback.
+ * For text that must be in one particular language or not shown at all, like
+ * the hint inviting a reader to switch *to* that language.
+ */
+export function ownTranslation(lang: Lang, key: string): string | undefined {
+  return dictionaries[lang]?.[key];
+}
+
 export function useTranslations(lang: Lang) {
-  const dict = dictionaries[lang] ?? dictionaries[defaultLang as Lang];
-  const base = dictionaries[defaultLang as Lang];
+  const base = dictionaries[defaultLang as Lang]!;
+  const dict = dictionaries[lang] ?? base;
   return function t(key: string, vars?: Record<string, string | number>): string {
     let out = dict[key] ?? base[key] ?? key;
     if (vars) {

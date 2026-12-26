@@ -7,8 +7,10 @@ build:
   manifest: me.tyrrrz.YoutubeDownloader.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: AudioVideo
+  subcategories: [downloads, media-conversion]
   upstream_approved: true
   tags:
     - YouTube
@@ -20,5 +22,4 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

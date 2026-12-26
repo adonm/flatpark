@@ -1,0 +1,26 @@
+id: io.github.linuxuser67.Grab
+name: Grab
+summary: A GNOME download manager for files, video, galleries and torrents
+website: https://github.com/Linuxuser67/Grab
+source_url: https://github.com/Linuxuser67/Grab
+build:
+  manifest: io.github.linuxuser67.Grab.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: Network
+  subcategories: [downloads]
+  upstream_approved: true
+  tags:
+    - Download
+    - Network
+    - Utility
+    - Magnet Links
+    - BitTorrent
+update:
+  command: ./resolve-update.sh
+upstream:
+  manifest: build-aux/io.github.linuxuser67.Grab.json
+policy:
+  proprietary: false

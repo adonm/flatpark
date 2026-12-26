@@ -7,8 +7,12 @@ build:
   manifest: now.alma.Alma.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
+  # the developer's own release repo, so its stars are the app's
+  stars_repo: yetone/alma-releases
   category: AI
+  subcategories: [ai-chat]
   tags:
     - AI
     - Assistant
@@ -19,5 +23,15 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: true
-  extra_data_first: true
-  dangerous_permissions: []
+  dangerous_permissions:
+    - permission: --filesystem=home
+      reason: >-
+        Alma is an AI agent: a task can touch whatever in your home folder
+        it needs, your projects, documents and the agents' own settings, so
+        it can read and change any file there, SSH keys and shell startup
+        files included.
+    - permission: --talk-name=org.freedesktop.secrets
+      reason: >-
+        Alma encrypts the AI provider API keys you store with a key from the
+        system keyring (GNOME Keyring and other Secret Service keyrings), when
+        one is running.

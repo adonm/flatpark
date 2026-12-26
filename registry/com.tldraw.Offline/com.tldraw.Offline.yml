@@ -62,9 +62,9 @@ modules:
         filename: tldraw-offline.deb
         only-arches:
           - x86_64
-        url: https://github.com/tldraw/tldraw-offline/releases/download/v1.20.0/tldraw-offline-linux-amd64.deb
-        sha256: 85122dffea51358483d1d8e649af6c7d6d9d017cccde7fa7961749d9e46c28a2
-        size: 122544388
+        url: https://github.com/tldraw/tldraw-office/releases/download/v1.28.0/tldraw-office-linux-amd64.deb
+        sha256: 5c2091a9316c16e507739e9f98e02e5d8c3ac3146b4c62b0226ee49ad3f37c73
+        size: 113302256
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

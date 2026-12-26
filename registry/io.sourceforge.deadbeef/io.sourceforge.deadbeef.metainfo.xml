@@ -6,14 +6,14 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-only</project_license>
   <developer id="io.github.DeaDBeeF-Player">
-    <name>Oleksiy Yakovenko and contributors</name>
+    <name>Oleksiy Yakovenko</name>
   </developer>
   <url type="homepage">https://deadbeef.sourceforge.io/</url>
-  <url type="bugtracker">https://github.com/DeaDBeeF-Player/deadbeef/issues</url>
+  <url type="bugtracker">https://github.com/flatpark/flatpark/issues</url>
   <url type="vcs-browser">https://github.com/DeaDBeeF-Player/deadbeef</url>
   <description>
-    <p>This is a community package of DeaDBeeF, maintained independently and unaffiliated with the DeaDBeeF project. It repackages the official upstream Linux portable build unmodified.</p>
     <p>DeaDBeeF is a modular audio player for Linux and other desktop systems. It supports common local audio formats, playlists, cue sheets, album artwork, ReplayGain, network streams, media library browsing, MPRIS integration and a plugin-based GTK interface.</p>
+    <p>This is a community package of DeaDBeeF, maintained independently and unaffiliated with the DeaDBeeF project. It repackages the official upstream Linux portable build unmodified.</p>
     <p>Permissions: this package grants display, audio, network access, notifications, MPRIS, DeaDBeeF's runtime socket and your Music directory. Broader file access is not granted by default; enable it only if your music library lives elsewhere:</p>
     <ul>
       <li>Full local library access: <code>flatpak override --user --filesystem=home io.sourceforge.deadbeef</code></li>
@@ -24,6 +24,7 @@
       <li>Enable user plugin directories: <code>flatpak override --user --filesystem=~/.local/lib64/deadbeef:create --filesystem=~/.local/lib/deadbeef:create io.sourceforge.deadbeef</code></li>
       <li>Install a 64-bit plugin: <code>mkdir -p ~/.local/lib64/deadbeef &amp;&amp; cp ~/Downloads/plugins/example_GTK3.so ~/.local/lib64/deadbeef/</code></li>
     </ul>
+    <p>The default ALSA output plays through the desktop's sound server. The PipeWire output plugin needs direct access to PipeWire, which also lets the app open any camera and other apps' video streams; enable it only if you use that plugin: <code>flatpak override --user --filesystem=xdg-run/pipewire-0 io.sourceforge.deadbeef</code>. Undo all overrides with <code>flatpak override --user --reset io.sourceforge.deadbeef</code>.</p>
   </description>
   <screenshots>
     <screenshot type="default">
@@ -61,6 +62,9 @@
     <binary>deadbeef</binary>
   </provides>
   <releases>
+    <release version="1.10.4" date="2026-12-07">
+      <description></description>
+    </release>
     <release version="1.10.3" date="2026-06-10">
       <description>
         <p>Updates the bundled mpg123 dependency to 1.33.6.</p>

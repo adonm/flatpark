@@ -9,6 +9,7 @@ build:
   mode: extra-data
 catalog:
   category: Development
+  subcategories: [databases]
   tags:
     - Database
     - CSV
@@ -16,9 +17,11 @@ catalog:
     - DuckDB
     - SQLite
     - SQL
+    - PostgreSQL
+    - MySQL
+    - ClickHouse
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

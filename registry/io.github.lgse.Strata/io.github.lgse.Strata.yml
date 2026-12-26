@@ -1,0 +1,110 @@
+# Strata - a keyboard-first file manager, the official Linux release tarball
+# repackaged unmodified as extra-data.
+#
+# Upstream publishes one tarball per architecture with a single `strata` binary
+# beside its licenses, desktop entry, icon and D-Bus service files. Strata draws
+# its own UI (Vulkan, Wayland/X11) and links only glib, gdk-pixbuf, xkbcommon
+# and the C/C++ runtime directly, dlopening the rest (Vulkan, PulseAudio/ALSA,
+# fontconfig); all of it is in org.gnome.Platform//51. PDF rendering is built
+# in, so no extra library is needed.
+#
+# Previews of images, PDFs, media and archives run in a helper that Strata
+# starts in a sub-sandbox through org.freedesktop.portal.Flatpak, which every
+# app may call. The sub-sandbox sees all of /app but gets a cleared
+# environment, so nothing set in strata-wrapper reaches the helper or the tools
+# it runs. Releases up to 1.5.1 tried Bubblewrap there instead and showed
+# "Preview unavailable"; the portal path landed in lgse/strata#3664.
+id: io.github.lgse.Strata
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: strata
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Remote locations (SMB, SFTP through GVfs) and the opt-in update check.
+  - --share=network
+  # Audio and video preview playback.
+  - --socket=pulseaudio
+  # Browsing a directory tree is the whole point of the app, and the document
+  # portal can hand over a file the user picked once but cannot back a browsable
+  # tree. Grant home plus the three usual mount points for removable and
+  # secondary drives. Deliberately NOT --filesystem=host: /etc, /opt, /srv and
+  # the real /usr stay out of reach unless the user opts in (documented in the
+  # metainfo).
+  - --filesystem=home
+  - --filesystem=/media
+  - --filesystem=/run/media
+  - --filesystem=/mnt
+  # Trash view, the Devices list and network locations are GIO/GVfs: the GVfs
+  # daemons and volume monitors run on the host session bus, and gvfsd-fuse
+  # exposes mounted remote locations under the runtime dir.
+  - --talk-name=org.gtk.vfs.*
+  - --filesystem=xdg-run/gvfs
+  - --filesystem=xdg-run/gvfsd
+modules:
+  - name: strata
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 strata-wrapper /app/bin/strata
+      # Strata's optional preview tools are looked up in /app/bin; these links
+      # point into extra-data that apply_extra unpacks (dangling until then).
+      - ln -s /app/extra/appimage-tools/bin/unsquashfs /app/bin/unsquashfs
+      - install -Dm644 io.github.lgse.Strata.desktop /app/share/applications/io.github.lgse.Strata.desktop
+      - install -Dm644 io.github.lgse.Strata.metainfo.xml /app/share/metainfo/io.github.lgse.Strata.metainfo.xml
+      - install -Dm644 io.github.lgse.Strata.svg /app/share/icons/hicolor/scalable/apps/io.github.lgse.Strata.svg
+    sources:
+      # unsquashfs, for AppImage icons in previews and thumbnails: one of the
+      # optional tools upstream lists for a Flatpak package (lgse/strata
+      # docs/packaging.md). FlatPark's prebuilt appimage-tools stack links only
+      # runtime libraries, so it runs in the preview sub-sandbox without any
+      # environment. apply_extra unpacks it to /app/extra/appimage-tools.
+      #
+      # Deliberately OUTSIDE the managed block below: update-pins.mjs rebuilds
+      # that block from the resolver's sources and would drop anything else in it.
+      - type: extra-data
+        filename: appimage-tools.tar.xz
+        only-arches:
+          - x86_64
+        url: https://github.com/flatpark/prebuilt/releases/download/appimage-tools-v3/appimage-tools-appimage-tools-v3-fd-26.08-x86_64.tar.xz
+        sha256: 2ad7847e871c2f7f24506ecf202ea971ab684aaa457e2f6a594f6bfac96f1297
+        size: 57508
+      - type: extra-data
+        filename: appimage-tools.tar.xz
+        only-arches:
+          - aarch64
+        url: https://github.com/flatpark/prebuilt/releases/download/appimage-tools-v3/appimage-tools-appimage-tools-v3-fd-26.08-aarch64.tar.xz
+        sha256: 96fbb5d8b79c53954bad1e2760efd34ab9267b9e6783b7c60930214e44cf7e18
+        size: 51796
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: strata.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/lgse/strata/releases/download/v1.5.1/strata-1.5.1-x86_64-unknown-linux-gnu.tar.gz
+        sha256: 78fba5741ebc6c304f518986c7f6011b37bd57081fe8da03089bfd21c6333b01
+        size: 51004533
+      - type: extra-data
+        filename: strata.tar.gz
+        only-arches:
+          - aarch64
+        url: https://github.com/lgse/strata/releases/download/v1.5.1/strata-1.5.1-aarch64-unknown-linux-gnu.tar.gz
+        sha256: bf3ac3b63422fc90c7d81118802a69b24b73351ecaca925e9425128da962f1ab
+        size: 47381458
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: strata-wrapper
+      - type: file
+        path: io.github.lgse.Strata.desktop
+      - type: file
+        path: io.github.lgse.Strata.metainfo.xml
+      - type: file
+        path: io.github.lgse.Strata.svg

@@ -12,9 +12,16 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
+  # The "no authentication" mode keeps its encryption key in the login
+  # keyring through the Secret Service API.
+  - --talk-name=org.freedesktop.secrets
   # System tray (Tauri tray-icon).
   - --talk-name=org.kde.StatusNotifierWatcher
   - --filesystem=xdg-run/tray-icon:create
+  # Authme is the upstream Tauri/WebKitGTK binary staged by apply_extra at
+  # /app/extra/authme. The tray support libraries are supplied by the ayatana
+  # module in the manifest.
+  - --env=WEBKIT_DISABLE_DMABUF_RENDERER=1
 modules:
   # Prebuilt ayatana tray stack from https://github.com/flatpark/prebuilt,
   # built against org.gnome.Sdk//51. It supplies the tray libraries used by
@@ -25,8 +32,8 @@ modules:
       - cp -a ./. /app/
     sources:
       - type: archive
-        url: https://github.com/flatpark/prebuilt/releases/download/ayatana-v2/ayatana-stack-ayatana-v2-gnome-51-x86_64.tar.xz
-        sha256: 1051a537f22d335eb79557b8c5a610a12c326712dac74032de8e76e78b876fdc
+        url: https://github.com/flatpark/prebuilt/releases/download/ayatana-v3/ayatana-stack-ayatana-v3-gnome-51-x86_64.tar.xz
+        sha256: 21b02738793af6cd8d3355a1c5008697096b3000c9d2a4d7dfdbc43375a70056
   - name: authme
     buildsystem: simple
     build-commands:
@@ -41,9 +48,9 @@ modules:
         filename: authme.deb
         only-arches:
           - x86_64
-        url: https://github.com/Levminer/authme/releases/download/7.1.1/authme-7.1.1-linux-x64.deb
-        sha256: 8ae36b8ced36fbf470ecef9acd0e458fdee0c1ea13c3ab00708092743eb31018
-        size: 4659086
+        url: https://github.com/Levminer/authme/releases/download/7.1.2/authme-7.1.2-linux-x64.deb
+        sha256: 1bffb704dc94a0e1896642521e5e57877615b8f19b6ca6a12a3893e83e6643d5
+        size: 4734282
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

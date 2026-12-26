@@ -7,17 +7,19 @@ build:
   manifest: app.concat.editor.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: AudioVideo
+  subcategories: [video-editing]
   tags:
     - Video
     - Editor
     - Captions
     - Rust
     - Slint
+    - Auto Captions
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

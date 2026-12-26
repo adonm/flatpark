@@ -9,7 +9,8 @@ build:
   mode: extra-data
 catalog:
   category: AudioVideo
-  upstream_approved: false
+  subcategories: [media-conversion]
+  upstream_approved: true
   tags:
     - Video
     - Converter
@@ -20,4 +21,3 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
