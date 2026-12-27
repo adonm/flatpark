@@ -68,9 +68,9 @@ modules:
         filename: pi-desktop.deb
         only-arches:
           - x86_64
-        url: https://github.com/vastsa/PI-Desktop/releases/download/v0.15.10/pi-desktop_0.15.10_amd64.deb
-        sha256: 3fb984f6a7b148540d215032d031c6b454fe34bea30afcf72c4638aff0af6513
-        size: 119337480
+        url: https://github.com/vastsa/PI-Desktop/releases/download/v0.25.1/pi-desktop_0.25.1_amd64.deb
+        sha256: dc6233c43cb22874b8438e0111d44a53fbdb43957f4e1dfd8aae2bb666749f78
+        size: 123697632
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
