@@ -72,9 +72,9 @@ modules:
         filename: sigma-file-manager.deb
         only-arches:
           - x86_64
-        url: https://github.com/aleksey-hoffman/sigma-file-manager/releases/download/v2.2.0/Sigma-File-Manager-2.2.0-linux.deb
-        sha256: 31f7ab37f472d419a2c4bd95c49e7cc7e17994a48d4e3ef022cfa54bb3c2dff1
-        size: 22945030
+        url: https://github.com/aleksey-hoffman/sigma-file-manager/releases/download/v2.4.0/Sigma-File-Manager-2.4.0-linux.deb
+        sha256: d0a8ebd0bd9df8f6b75d9c18a1bea60c86beb8d1a681d4ba134db617ecc1fb7d
+        size: 22344356
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

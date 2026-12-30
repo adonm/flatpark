@@ -44,9 +44,9 @@ modules:
         filename: thclaws.tar.gz
         only-arches:
           - x86_64
-        url: https://github.com/thClaws/thClaws/releases/download/v0.138.0/thclaws-v0.138.0-x86_64-unknown-linux-gnu.tar.gz
-        sha256: 8c4984735c6315a4b312f1414aa2f4095ad068658545eb12681618145f50ddbc
-        size: 32160091
+        url: https://github.com/thClaws/thClaws/releases/download/v0.162.0/thclaws-v0.162.0-x86_64-unknown-linux-gnu.tar.gz
+        sha256: 94e4a8c4fd67ded78ec7e1834652f0b60ac8a7f12fe5b47b7974f433ab7d7017
+        size: 37346475
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

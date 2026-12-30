@@ -72,9 +72,9 @@ modules:
         filename: dorion.deb
         only-arches:
           - x86_64
-        url: https://github.com/SpikeHD/Dorion/releases/download/v6.13.2/Dorion_6.13.2_amd64.deb
-        sha256: 02eec4dd6526a583f54c95fa4c37a6a3520edb9c399f92347cc9a1c6b66e9210
-        size: 9645520
+        url: https://github.com/SpikeHD/Dorion/releases/download/v7.1.0/Dorion_7.1.0_amd64.deb
+        sha256: 83cecbf9ea9e13d894b88a31f7fbf9519200d875e7b9c56a36b7ab7b079b23ea
+        size: 143482108
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
