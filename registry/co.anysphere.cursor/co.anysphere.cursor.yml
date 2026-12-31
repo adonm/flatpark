@@ -71,9 +71,9 @@ modules:
         filename: cursor-amd64.deb
         only-arches:
           - x86_64
-        url: https://downloads.cursor.com/production/3a92974361033b2051526321308c2740fe5912c5/linux/x64/deb/amd64/deb/cursor_3.22.12_amd64.deb
-        sha256: 8b9198f7dde79f7e27cc83dabf3c66a93ca5303b6919719100c82f29d9498a65
-        size: 207823240
+        url: https://downloads.cursor.com/production/7dd8d6c50e5b31703f6680c0f888041fe403ee92/linux/x64/deb/amd64/deb/cursor_3.37.9_amd64.deb
+        sha256: e10463f346fa8145c68027cdb0c4033fecf523646c8984a617984e9ef7f69599
+        size: 203464832
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

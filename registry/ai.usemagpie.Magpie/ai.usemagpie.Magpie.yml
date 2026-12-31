@@ -43,16 +43,16 @@ modules:
         filename: magpie-linux-amd64
         only-arches:
           - x86_64
-        url: https://github.com/yetone/magpie-releases/releases/download/v0.1.406/magpie-linux-amd64
-        sha256: 96d2975e5c5124ea51a3df72e79d98bd54c9f9ad846e79b89c0cf346ca3b683a
-        size: 26449936
+        url: https://github.com/yetone/magpie-releases/releases/download/v0.1.8107/magpie-linux-amd64
+        sha256: e3ef245be3dc666c4bb8d9b30d0c56e594fd7b4b5a75fcdaf9bfa6867896993e
+        size: 146144856
       - type: extra-data
         filename: magpie-linux-arm64
         only-arches:
           - aarch64
-        url: https://github.com/yetone/magpie-releases/releases/download/v0.1.406/magpie-linux-arm64
-        sha256: 8fc4034bcfa9038eb03a4e933e3bf40624808061fb994ccf8869047b0b71a8c1
-        size: 24419256
+        url: https://github.com/yetone/magpie-releases/releases/download/v0.1.8107/magpie-linux-arm64
+        sha256: c28c4fb599c7b4dc431fc589601e66b79eb6192614b6d8429170e6a202a20ee9
+        size: 134169024
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
