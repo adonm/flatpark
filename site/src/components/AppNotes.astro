@@ -1,0 +1,720 @@
+---
+// The app page's notes under the screenshots: one bordered list of rows, each
+// a <details> whose summary line already says what matters (2 need attention,
+// 3 known issues, nothing added yet) and whose body holds the specifics.
+//
+//   Sandbox permissions  always
+//   Known issues         catalog.known_limitations / known_bugs / upstream_stance
+//   What works           catalog.tested; without it a greyed-out "Not added yet"
+//                        row with a link to tell us how the app works
+//   Optional setup       catalog.host_setup / optional_overrides
+//   vs Flathub           catalog.flathub_overlap
+//   Packaging            always (its own row so its logic can change on its own)
+import Icon from './Icon.astro';
+import { localizePath, packagingText, permissionText, useTranslations } from '../i18n';
+import { entryArgs, narrowedKeys, overrideCommand, overrideKind, permissionKey, undoArgs } from '../lib/override-cmd.mjs';
+
+const {
+  app,
+  lang,
+} = Astro.props;
+const t = useTranslations(lang);
+const localized = (entry) => (entry ? entry[lang] ?? entry.en : '');
+const details = app.catalogDetails ?? {};
+
+// ---------- Sandbox permissions ----------
+const order = { warning: 0, caution: 1, info: 2, safe: 3 };
+// Permissions that come with a "why it needs this" go first, then by level.
+const perms = [...(app.permissions ?? [])]
+  .sort((a, b) => (a.reason ? 0 : 1) - (b.reason ? 0 : 1) || (order[a.level] ?? 2) - (order[b.level] ?? 2))
+  .map((p) => ({ ...p, ...permissionText(lang, p) }));
+const flagged = perms.filter((p) => p.level === 'warning' || p.level === 'caution' || p.reason || p.detail);
+const routine = perms.filter((p) => !flagged.includes(p));
+const attention = perms.filter((p) => p.level === 'warning' || p.level === 'caution').length;
+const permTone = app.shared || app.parent
+  ? 'neutral'
+  : perms.some((p) => p.level === 'warning')
+    ? 'bad'
+    : attention > 0
+      ? 'warn'
+      : 'ok';
+const permSummary = app.shared
+  ? t('notes.perm.shared')
+  : app.parent
+    ? t('notes.perm.parent', { name: app.parent.name })
+    : perms.length === 0
+      ? t('notes.perm.none')
+      : attention > 0
+        ? t('panel.review', { n: attention })
+        : t('panel.minimal');
+
+function permissionIconOf(key = '') {
+  if (/secrets|ssh_auth|gpg_agent/.test(key)) return 'key';
+  if (/pipewire/.test(key)) return 'audio-lines';
+  if (/pulseaudio/.test(key)) return 'headphones';
+  if (key.startsWith('filesystem.') || key === 'persist') return 'folder';
+  if (key === 'share.network') return 'globe';
+  if (/wayland|x11/.test(key)) return 'laptop';
+  if (key === 'device.dri') return 'zap';
+  if (key.startsWith('device.')) return 'cpu';
+  if (/talk_name|own_name|session_bus|system_bus|ipc|cups/.test(key)) return 'puzzle';
+  return 'lock';
+}
+// Long D-Bus names and paths wrap at `.` / `/`, never mid-word.
+const segments = (label = '') => label.split(/(?<=[./])/);
+
+// ---------- Known issues ----------
+const limitations = details.known_limitations ?? [];
+const bugs = details.known_bugs ?? [];
+const stance = details.upstream_stance;
+const hasIssues = limitations.length > 0 || bugs.length > 0 || !!stance;
+const issueSummary = [
+  stance && t(`notes.stance.${stance.stance}.short`),
+  limitations.length > 0 && t('notes.issues.limitations', { n: limitations.length }),
+  bugs.length > 0 && t('notes.issues.bugs', { n: bugs.length }),
+].filter(Boolean).join(' · ');
+const stanceTone = { welcomed: 'ok', neutral: 'neutral', unsupported: 'warn', declined: 'bad' };
+
+// ---------- Testing ----------
+const tested = details.tested;
+const results = tested?.results ?? [];
+const count = (r) => results.filter((x) => x.result === r).length;
+const works = count('works');
+const partial = count('partial');
+const broken = count('broken');
+const testedDate = (() => {
+  if (!tested?.date) return '';
+  const ts = Date.parse(`${tested.date}T00:00:00Z`);
+  return new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(ts);
+})();
+const testSummary = tested
+  ? [t('notes.tests.summary', { ok: works, n: results.length }), testedDate].filter(Boolean).join(' · ')
+  : t('notes.tests.none');
+// No hand test recorded yet: the row links to a prefilled issue so a user can
+// say how the app works for them.
+const reportUrl = `https://github.com/flatpark/flatpark/issues/new?${new URLSearchParams({
+  template: '7-other.yml',
+  title: `${app.id}: how it works for me`,
+  what: `App: ${app.id}\nVersion:\nSystem (distro, desktop, GPU):\n\nWhat works:\n\nWhat doesn't:\n`,
+})}`;
+const resultMeta = {
+  works: { icon: 'check', tone: 'ok', label: t('notes.tests.works') },
+  partial: { icon: 'minus', tone: 'warn', label: t('notes.tests.partial') },
+  broken: { icon: 'x', tone: 'bad', label: t('notes.tests.broken') },
+};
+
+// ---------- Optional setup ----------
+// Host setup first, then the optional overrides as switches, grouped by what
+// they do: narrow a default grant, turn something on (granting more), or a
+// shared component's (mise, SDK extensions). Each shows the command that turns
+// it on and the one that restores the default (lib/override-cmd.mjs); an entry
+// with an input rebuilds both as the user types (script below).
+const setup = details.host_setup ?? [];
+const inputHints = { folders: '~/Projects ~/Documents', 'sdk-extensions': 'vala,rust-stable' };
+const overrides = (details.optional_overrides ?? []).map((o) => {
+  const kind = overrideKind(o);
+  // `placeholder` stands in the command until something is typed; `hint` is
+  // the input's own placeholder; folders start with an example to edit.
+  const placeholder = o.input ? t(`notes.config.input.${o.input}.slot`) : '';
+  const hint = inputHints[o.input] ?? '';
+  const initial = o.input === 'folders' ? '~/Projects' : '';
+  const args = entryArgs(o, initial, placeholder);
+  return {
+    ...o,
+    kind,
+    placeholder,
+    hint,
+    initial,
+    onCmd: overrideCommand(args, app.id, { wrap: true }),
+    offCmd: overrideCommand(undoArgs(args, o.restore_env), app.id, { wrap: true }),
+    narrows: kind === 'narrow' ? narrowedKeys(o) : [],
+  };
+});
+const overrideGroups = ['narrow', 'enable', 'tool']
+  .map((kind) => ({ kind, items: overrides.filter((o) => o.kind === kind) }))
+  .filter((g) => g.items.length > 0);
+const hasConfig = setup.length > 0 || overrides.length > 0;
+const configSummary = [
+  setup.length > 0 && t('notes.config.setup', { n: setup.length }),
+  ...overrideGroups.map((g) => t(`notes.config.${g.kind}`, { n: g.items.length })),
+].filter(Boolean).join(' · ');
+// A permission a narrowing entry takes away links to that entry.
+const narrowerOf = new Map();
+for (const o of overrides) for (const key of o.narrows) if (!narrowerOf.has(key)) narrowerOf.set(key, o.id);
+const kindTone = { narrow: 'ok', enable: 'warn', tool: 'brand' };
+const kindIcon = { narrow: 'shield', enable: 'key', tool: 'wrench' };
+const sourceName = (source) => (source === 'mise' ? 'mise' : t(`notes.config.source.${source}`));
+
+// ---------- vs Flathub ----------
+const overlap = details.flathub_overlap;
+const flathubId = overlap?.flathub_id ?? app.id;
+const overlapTone = { 'hide-flathub': 'brand', 'hide-flatpark': 'warn', 'keep-both': 'neutral' };
+// keep-both under one id means "either works": one installation holds one
+// copy of an id, so only a separate id can sit next to Flathub's.
+const overlapSummary = overlap &&
+  t(`notes.flathub.${overlap.dedupe_recommend === 'keep-both' && flathubId !== app.id ? 'alongside' : overlap.dedupe_recommend}`);
+
+// ---------- Packaging ----------
+const packLevel = app.packaging?.level ?? 'unmodified';
+const reducedIsolation = app.packaging?.reducedIsolation ?? false;
+const packItems = (app.packaging?.items ?? []).map((i) => ({ ...i, ...packagingText(lang, i) }));
+const packTone = reducedIsolation ? 'bad' : packLevel === 'modified' ? 'warn' : packLevel === 'adapted' ? 'brand' : 'ok';
+const packKinds = [...new Set(packItems.map((i) => t(`pack.short.${i.kind}`)))];
+const packSummary = [
+  t(`pack.level.${packLevel}`),
+  reducedIsolation && t('pack.isolation.reduced'),
+  packKinds.length > 0 && packKinds.slice(0, 3).join(t('notes.list_sep')),
+].filter(Boolean).join(' · ');
+const packLevelText = {
+  unmodified: 'text-emerald-700 dark:text-emerald-400',
+  adapted: 'text-brand',
+  modified: 'text-amber-700 dark:text-amber-400',
+};
+const packIcon = {
+  'host-command': 'terminal',
+  'sandbox-off': 'shield',
+  'injected-code': 'code',
+  'file-change': 'pen-line',
+  'runtime-install': 'sliders',
+  'support-files': 'layers',
+  'seeded-config': 'sliders',
+};
+
+// Colour sets shared by the row badges, item dots and pills.
+const tones = {
+  ok: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400',
+  warn: 'bg-amber-500/14 text-amber-700 dark:text-amber-400',
+  bad: 'bg-red-500/12 text-red-600 dark:text-red-400',
+  brand: 'bg-brand/10 text-brand',
+  neutral: 'bg-surface text-ink/75',
+  muted: 'bg-surface text-muted',
+};
+const summaryTone = {
+  ok: 'text-muted',
+  neutral: 'text-muted',
+  brand: 'text-muted',
+  warn: 'font-medium text-amber-700 dark:text-amber-400',
+  bad: 'font-medium text-red-600 dark:text-red-400',
+};
+
+const rows = [
+  { id: 'permissions', icon: 'shield', title: t('notes.perm.title'), summary: permSummary, tone: permTone, badge: 'neutral' },
+  hasIssues && {
+    id: 'issues',
+    icon: 'triangle-alert',
+    title: t('notes.issues.title'),
+    summary: issueSummary,
+    tone: bugs.some((b) => b.state !== 'closed') || stance?.stance === 'declined' ? 'warn' : 'neutral',
+    badge: 'warn',
+  },
+  {
+    id: 'tests',
+    icon: 'flask-conical',
+    title: t('notes.tests.title'),
+    summary: testSummary,
+    tone: broken > 0 ? 'warn' : 'neutral',
+    badge: 'ok',
+    pending: !tested,
+  },
+  overlap && {
+    id: 'flathub',
+    icon: 'scale',
+    title: t('notes.flathub.title'),
+    summary: overlapSummary,
+    tone: 'neutral',
+    badge: overlapTone[overlap.dedupe_recommend],
+  },
+  hasConfig && { id: 'config', icon: 'sliders', title: t('notes.config.title'), summary: configSummary, tone: 'neutral', badge: 'brand' },
+  { id: 'packaging', icon: 'box', title: t('panel.packaging'), summary: packSummary, tone: packTone === 'brand' ? 'neutral' : packTone, badge: packTone },
+].filter(Boolean);
+
+const groupLabel = 'flex items-center gap-2.5 px-4 pt-3.5 pb-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase after:h-px after:flex-1 after:bg-line after:content-[""]';
+const item = 'flex items-start gap-3 px-4 py-2.5 [&+&]:border-t [&+&]:border-dashed [&+&]:border-line';
+const dot = 'mt-px grid h-6 w-6 shrink-0 place-items-center rounded-lg';
+---
+
+<section data-app-notes>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <h2 class="text-xl font-semibold tracking-tight text-ink">{t('notes.title')}</h2>
+    <p class="text-xs text-muted">{t('notes.lead')}</p>
+  </div>
+
+  <div class="mt-4 overflow-hidden rounded-2xl border border-line">
+    {rows.map((row) => row.pending ? (
+      <div id={`notes-${row.id}`} class="border-line [&+&]:border-t" data-notes-row={row.id}>
+        <div class="flex items-center gap-3 px-4 py-3">
+          <span class:list={['grid h-7 w-7 shrink-0 place-items-center rounded-[9px]', `${tones.muted} opacity-70`]}>
+            <Icon name={row.icon} size={15} strokeWidth={2} />
+          </span>
+          <span class="text-[14.5px] font-medium text-muted">{row.title}</span>
+          <span class="ml-auto min-w-0 truncate text-right text-[12.5px] text-muted/80">
+            <span class="italic">{row.summary}</span>
+            <span aria-hidden="true"> · </span>
+            <a href={reportUrl} rel="noopener" class="font-medium text-brand hover:underline" data-notes-report>{t('notes.tests.report')}</a>
+          </span>
+          <span class="w-4 shrink-0"></span>
+        </div>
+      </div>
+    ) : (
+      <details
+        id={`notes-${row.id}`}
+        class="group/row border-line [&+&]:border-t"
+        data-notes-row={row.id}
+      >
+        <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3 transition-colors select-none hover:bg-surface group-open/row:bg-surface [&::-webkit-details-marker]:hidden">
+          <span class:list={['grid h-7 w-7 shrink-0 place-items-center rounded-[9px]', tones[row.badge]]}>
+            <Icon name={row.icon} size={15} strokeWidth={2} />
+          </span>
+          <span class:list={['text-[14.5px] font-semibold text-ink']}>{row.title}</span>
+          <span class:list={['ml-auto min-w-0 truncate text-right text-[12.5px]', summaryTone[row.tone]]}>
+            {row.summary}
+          </span>
+          <Icon
+            name="chevron-down"
+            size={16}
+            strokeWidth={2}
+            class:list={['shrink-0 text-muted transition-transform duration-200 group-open/row:rotate-180']}
+          />
+        </summary>
+
+        <div class="border-t border-dashed border-line pb-2 text-sm leading-relaxed text-ink">
+          {row.id === 'permissions' && (
+            <>
+              {(app.shared || app.parent) && (
+                <p class="px-4 pt-3 text-[13.5px] text-muted">
+                  {app.shared ? t('panel.shared') : t('panel.parent', { name: app.parent.name })}
+                </p>
+              )}
+              {!app.shared && perms.length === 0 && <p class="px-4 pt-3 text-[13.5px] text-muted">{t('panel.none')}</p>}
+              {!app.shared && flagged.length > 0 && (
+                <div class="pt-1">
+                  {flagged.map((p) => (
+                    <div class={item}>
+                      <span class:list={[dot, p.level === 'warning' ? tones.bad : p.level === 'caution' ? tones.warn : tones.neutral]}>
+                        <Icon name={permissionIconOf(p.key)} size={13} strokeWidth={2.2} />
+                      </span>
+                      <div class="min-w-0 flex-1 text-[14px]">
+                        <div class="break-words">{segments(p.label).map((seg, i) => <>{i > 0 && <wbr />}{seg}</>)}</div>
+                        {p.detail && <div class="mt-0.5 text-[12.5px] text-muted">{p.detail}</div>}
+                        {p.reason && (
+                          <details class="group/why mt-1">
+                            <summary class="cursor-pointer list-none text-xs font-medium text-brand [&::-webkit-details-marker]:hidden">
+                              {t('panel.reason')}
+                            </summary>
+                            <p class="mt-1 text-[12.5px] text-muted">{p.reason}</p>
+                          </details>
+                        )}
+                      </div>
+                      {narrowerOf.has(permissionKey(p)) && (
+                        <a
+                          href={`#override-${narrowerOf.get(permissionKey(p))}`}
+                          data-notes-goto="config"
+                          data-notes-target={`override-${narrowerOf.get(permissionKey(p))}`}
+                          class:list={['inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold hover:no-underline hover:brightness-95', tones.ok]}
+                        >
+                          <Icon name="shield" size={12} strokeWidth={2.4} />{t('notes.perm.narrow')}
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {!app.shared && routine.length > 0 && (
+                <ul class="flex flex-wrap gap-1.5 px-4 pt-2 pb-1">
+                  {routine.map((p) => (
+                    <li class="inline-flex items-center gap-1.5 rounded-lg bg-surface px-2.5 py-1 text-[12.5px] text-ink/85">
+                      <Icon name={permissionIconOf(p.key)} size={12} strokeWidth={2} class="text-muted" />
+                      <span class="break-all">{p.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div class="mx-2 mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-2 pt-2.5 text-[12.5px] text-muted">
+                {overrides.length > 0 ? (
+                  <span>
+                    {t('notes.perm.more_before')}
+                    <a href="#notes-config" class="font-medium text-brand hover:underline" data-notes-goto="config">{t('notes.config.title')}</a>
+                    {t('notes.perm.more_after')}
+                  </span>
+                ) : (
+                  <span>{t('detail.safety.footer')}</span>
+                )}
+                {!app.shared && perms.length > 0 && (
+                  <button type="button" class="cursor-pointer font-medium text-brand hover:underline" aria-expanded="false" data-notes-legend-toggle>
+                    {t('notes.perm.levels')}
+                  </button>
+                )}
+              </div>
+              {!app.shared && perms.length > 0 && (
+                <div class="px-4 pt-2 text-xs leading-relaxed text-muted" data-notes-legend hidden>
+                  <p>{t('perm.legend.note')}</p>
+                  <p class="text-red-600 dark:text-red-400">{t('perm.legend.red')}</p>
+                  <p class="text-amber-700 dark:text-amber-400">{t('perm.legend.amber')}</p>
+                  <p>{t('perm.legend.routine')}</p>
+                </div>
+              )}
+            </>
+          )}
+
+          {row.id === 'issues' && (
+            <>
+              {stance && (
+                <div class="mx-2 mt-2 flex items-start gap-3 rounded-xl bg-surface px-3.5 py-3">
+                  <span class:list={[dot, 'h-7 w-7', tones[stanceTone[stance.stance]]]}>
+                    <Icon name="message-circle" size={14} strokeWidth={2} />
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[14px] font-semibold">{t(`notes.stance.${stance.stance}`)}</div>
+                    <p class="mt-0.5 text-[12.5px] text-muted">
+                      {stance.note ? localized(stance.note) : t(`notes.stance.${stance.stance}.body`)}
+                      {stance.url && (
+                        <>
+                          {' '}
+                          <a href={stance.url} rel="noopener" class="inline-flex items-center gap-0.5 font-medium text-brand hover:underline">
+                            {t('notes.stance.source')}<Icon name="arrow-up-right" size={11} strokeWidth={2} />
+                          </a>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+              )}
+              {limitations.length > 0 && (
+                <>
+                  <div class={groupLabel}>{t('detail.catalog.known_limitations')}</div>
+                  {limitations.map((entry) => (
+                    <div class={item}>
+                      <span class:list={[dot, tones.neutral]}><Icon name="lock" size={12} strokeWidth={2.2} /></span>
+                      <div class="min-w-0 flex-1 text-[14px]">{localized(entry)}</div>
+                    </div>
+                  ))}
+                </>
+              )}
+              {bugs.length > 0 && (
+                <>
+                  <div class={groupLabel}>{t('detail.catalog.known_bugs')}</div>
+                  {bugs.map((bug) => (
+                    <a href={bug.url} rel="noopener" class:list={[item, 'transition-colors hover:bg-surface']}>
+                      <span class:list={[dot, bug.state === 'closed' ? tones.muted : tones.bad]}><Icon name="bug" size={12} strokeWidth={2.2} /></span>
+                      <div class="min-w-0 flex-1 text-[14px]">
+                        <span class="text-muted tabular-nums">#{bug.number}</span>
+                        {bug.title && <span class="ml-1.5">{bug.title}</span>}
+                      </div>
+                      {bug.state && (
+                        <span class:list={['shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-semibold', bug.state === 'open' ? tones.bad : tones.muted]}>
+                          {bug.state === 'open' ? t('detail.catalog.issue_open') : t('detail.catalog.issue_closed')}
+                        </span>
+                      )}
+                    </a>
+                  ))}
+                </>
+              )}
+            </>
+          )}
+
+          {row.id === 'tests' && tested && (
+            <>
+              <div class="flex flex-wrap gap-1.5 px-4 pt-3">
+                {tested.version && (
+                  <span class="rounded-full bg-surface px-2.5 py-0.5 text-xs text-muted">
+                    {t('notes.tests.version')} <b class="font-semibold text-ink">{tested.version}</b>
+                  </span>
+                )}
+                {testedDate && (
+                  <span class="rounded-full bg-surface px-2.5 py-0.5 text-xs text-muted">
+                    {t('notes.tests.date')} <b class="font-semibold text-ink">{testedDate}</b>
+                  </span>
+                )}
+                {(tested.on ?? []).map((system) => (
+                  <span class="rounded-full bg-surface px-2.5 py-0.5 text-xs font-medium text-ink">{system}</span>
+                ))}
+              </div>
+              <div class="mx-4 mt-3 mb-1 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+                {works > 0 && <i class="block bg-emerald-500" style={`flex:${works}`}></i>}
+                {partial > 0 && <i class="block bg-amber-500" style={`flex:${partial}`}></i>}
+                {broken > 0 && <i class="block bg-red-500" style={`flex:${broken}`}></i>}
+              </div>
+              {results.map((r) => (
+                <div class={item}>
+                  <span class:list={[dot, tones[resultMeta[r.result].tone]]} title={resultMeta[r.result].label}>
+                    <Icon name={resultMeta[r.result].icon} size={13} strokeWidth={2.6} />
+                    <span class="sr-only">{resultMeta[r.result].label}</span>
+                  </span>
+                  <div class="min-w-0 flex-1 text-[14px]">
+                    {localized(r.feature)}
+                    {r.note && <div class="mt-0.5 text-[12.5px] text-muted">{localized(r.note)}</div>}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+
+          {row.id === 'config' && (
+            <div data-overrides data-app-id={app.id}>
+              {setup.length > 0 && (
+                <>
+                  <div class={groupLabel}>{t('detail.catalog.host_setup')}</div>
+                  {setup.map((entry, idx) => (
+                    <div class={item}>
+                      <span class:list={[dot, tones.neutral, 'text-xs font-bold']}>{idx + 1}</span>
+                      <div class="min-w-0 flex-1 text-[14px]">{localized(entry)}</div>
+                    </div>
+                  ))}
+                </>
+              )}
+              {overrideGroups.map((g) => (
+                <>
+                  <div class={groupLabel}>
+                    <span>{t(`notes.config.group.${g.kind}`)}</span>
+                    <span class="font-normal tracking-normal normal-case">{t(`notes.config.group.${g.kind}.hint`)}</span>
+                  </div>
+                  {g.items.map((o) => (
+                    <div
+                      id={`override-${o.id}`}
+                      data-override={JSON.stringify({ args: o.args, input: o.input ?? null, placeholder: o.placeholder, restore: o.restore_env ?? {} })}
+                      class:list={[
+                        'mx-2 mt-1.5 scroll-mt-20 rounded-xl border px-4 py-3 transition-shadow',
+                        o.kind === 'enable' ? 'border-amber-500/45' : 'border-line',
+                      ]}
+                    >
+                      <div class="flex items-start gap-3">
+                        <span class:list={[dot, 'h-7 w-7', tones[kindTone[o.kind]]]}>
+                          <Icon name={kindIcon[o.kind]} size={14} strokeWidth={2.2} />
+                        </span>
+                        <div class="min-w-0 flex-1">
+                          {o.title ? (
+                            <>
+                              <div class="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
+                                {localized(o.title)}
+                                {o.source && (
+                                  <span class="rounded-full bg-surface px-2 py-px text-[11.5px] font-normal text-muted">
+                                    {t('notes.config.from', { name: sourceName(o.source) })}
+                                  </span>
+                                )}
+                              </div>
+                              <p class="mt-1 text-[13.5px] leading-relaxed text-ink/80">{localized(o.detail)}</p>
+                            </>
+                          ) : (
+                            <p class="text-[14px]">{localized(o.detail)}</p>
+                          )}
+                          {o.docs && (
+                            <a href={localizePath('/' + o.docs.replace(/\.md$/, '/'), lang)} class="mt-1 inline-block text-[12.5px] font-medium text-brand hover:underline">
+                              {t('notes.config.docs')}
+                            </a>
+                          )}
+                          {o.permissions.length > 0 && (
+                            <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                              <span>{t('notes.config.grants')}</span>
+                              {o.permissions.map((permission) => {
+                                const { label } = permissionText(lang, permission);
+                                return (
+                                  <span class:list={['rounded-md px-2 py-0.5 text-[11.5px] font-semibold', permission.level === 'warning' ? tones.bad : tones.warn]}>
+                                    {permission.writable ? t('perm.read_write', { label }) : label}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          data-override-copy
+                          data-copied={t('notes.config.copied')}
+                          class="min-h-8 shrink-0 cursor-pointer rounded-lg border border-line px-3 text-[12.5px] font-semibold text-brand transition hover:border-brand/50 hover:bg-brand/5"
+                        >
+                          {t('notes.config.copy')}
+                        </button>
+                      </div>
+                      <div class="mt-3 sm:ml-10">
+                        {o.input && (
+                          <label class="mb-3 flex flex-col gap-1 text-[12.5px] text-muted">
+                            {t(`notes.config.input.${o.input}`)}
+                            <input
+                              type="text"
+                              data-override-input
+                              value={o.initial}
+                              placeholder={o.hint}
+                              spellcheck="false"
+                              autocomplete="off"
+                              dir="ltr"
+                              class="rounded-lg border border-line bg-canvas px-2.5 py-2 font-mono text-[13px] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
+                            />
+                          </label>
+                        )}
+                        <div role="tablist" class="inline-flex gap-0.5 rounded-lg bg-surface p-0.5">
+                          <button type="button" role="tab" aria-selected="true" data-override-tab="on" class="cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted aria-selected:bg-canvas aria-selected:text-ink">
+                            {t(o.kind === 'narrow' ? 'notes.config.tab.narrow' : 'notes.config.tab.on')}
+                          </button>
+                          <button type="button" role="tab" aria-selected="false" data-override-tab="off" class="cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted aria-selected:bg-canvas aria-selected:text-ink">
+                            {t('notes.config.tab.off')}
+                          </button>
+                        </div>
+                        <pre class="mt-2 overflow-x-auto rounded-lg bg-surface px-3 py-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all" dir="ltr"><code data-override-cmd="on">{o.onCmd}</code><code data-override-cmd="off" hidden>{o.offCmd}</code></pre>
+                      </div>
+                    </div>
+                  ))}
+                </>
+              ))}
+              {overrides.length > 0 && (
+                <div class="mx-2 mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-2 pt-2.5 text-[12.5px] text-muted">
+                  <span>
+                    {t('notes.config.parkland_before')}
+                    <a href={localizePath('/apps/org.flatpark.Parkland/', lang)} class="font-medium text-brand hover:underline">Parkland</a>
+                    {t('notes.config.parkland_after')}
+                  </span>
+                  <span>
+                    {t('notes.config.reset')}
+                    <code class="font-mono text-xs break-all" dir="ltr">flatpak override --user --reset {app.id}</code>
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {row.id === 'flathub' && (
+            <>
+              <div class="mx-2 mt-2 flex items-start gap-3 rounded-xl bg-surface px-3.5 py-3">
+                <span class:list={[dot, 'h-7 w-7', tones[overlapTone[overlap.dedupe_recommend]]]}>
+                  <Icon name="scale" size={14} strokeWidth={2} />
+                </span>
+                <p class="min-w-0 flex-1 text-[13.5px]">{localized(overlap.reason)}</p>
+              </div>
+              <div class="mx-2 mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-2 pt-2.5 text-[12.5px]">
+                <a href={`https://flathub.org/apps/${flathubId}`} rel="noopener" class="inline-flex items-center gap-0.5 font-medium text-brand hover:underline">
+                  {t('notes.flathub.link')}<Icon name="arrow-up-right" size={11} strokeWidth={2} />
+                </a>
+                <a href={localizePath('/docs/reference/flathub-overlap/', lang)} class="font-medium text-brand hover:underline">
+                  {t('notes.flathub.more')}
+                </a>
+              </div>
+            </>
+          )}
+
+          {row.id === 'packaging' && (
+            <>
+              <p class="px-4 pt-3 text-[13.5px] text-muted">
+                <b class:list={['font-semibold', packLevelText[packLevel]]}>
+                  {t(`pack.level.${packLevel}`)}
+                </b>
+                <span class="ml-1.5">{t(`pack.level.${packLevel}.title`)}</span>
+              </p>
+              {reducedIsolation && (
+                <p class="px-4 pt-1.5 text-[13.5px]">
+                  <b class="font-semibold text-red-600 dark:text-red-400">{t('pack.isolation.reduced')}</b>
+                  <span class="ml-1.5 text-muted">{t('pack.isolation.reduced.title')}</span>
+                </p>
+              )}
+              {packItems.length === 0 ? (
+                <p class="px-4 pt-2 text-[13.5px] text-muted">{t('panel.packaging.none')}</p>
+              ) : (
+                <div class="pt-1">
+                  {packItems.map((p) => (
+                    <div class={item}>
+                      <span class:list={[dot, p.level === null ? tones.bad : tones[packTone]]}>
+                        <Icon name={packIcon[p.kind] ?? 'sliders'} size={13} strokeWidth={2.2} />
+                      </span>
+                      <div class="min-w-0 flex-1 text-[14px]">
+                        {p.label}
+                        {p.detail && <div class="mt-0.5 text-[12.5px] text-muted">{p.detail}</div>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div class="mx-2 mt-2 flex justify-end border-t border-line px-2 pt-2.5 text-[12.5px]">
+                <a href={localizePath('/docs/project/trust/#packaging', lang)} class="font-medium text-brand hover:underline">
+                  {t('panel.packaging.more')}
+                </a>
+              </div>
+            </>
+          )}
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
+
+<script>
+  // "See Optional setup" inside the permissions row, and the header's
+  // "vs Flathub" chip, open their row; the colour legend toggles in place.
+  import { entryArgs, overrideCommand, undoArgs } from '../lib/override-cmd.mjs';
+
+  // Each override card: its input rebuilds both commands, the tabs switch
+  // between turning it on and restoring the default, and Copy copies the one
+  // shown, on one line.
+  function bindOverrides(box: HTMLElement, signal: AbortSignal) {
+    const appId = box.dataset.appId ?? '';
+    for (const card of box.querySelectorAll<HTMLElement>('[data-override]')) {
+      const entry = JSON.parse(card.dataset.override ?? '{}');
+      const input = card.querySelector<HTMLInputElement>('[data-override-input]');
+      const codes = {
+        on: card.querySelector<HTMLElement>('[data-override-cmd="on"]'),
+        off: card.querySelector<HTMLElement>('[data-override-cmd="off"]'),
+      };
+      const tabs = card.querySelectorAll<HTMLButtonElement>('[data-override-tab]');
+      const copy = card.querySelector<HTMLButtonElement>('[data-override-copy]');
+      let shown: 'on' | 'off' = 'on';
+      const argsNow = () => {
+        const args = entryArgs(entry, input?.value ?? '', entry.placeholder);
+        return { on: args, off: undoArgs(args, entry.restore) };
+      };
+      const refresh = () => {
+        const args = argsNow();
+        if (codes.on) codes.on.textContent = overrideCommand(args.on, appId, { wrap: true });
+        if (codes.off) codes.off.textContent = overrideCommand(args.off, appId, { wrap: true });
+      };
+      input?.addEventListener('input', refresh, { signal });
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => {
+          shown = tab.dataset.overrideTab === 'off' ? 'off' : 'on';
+          for (const other of tabs) other.setAttribute('aria-selected', String(other === tab));
+          if (codes.on) codes.on.hidden = shown !== 'on';
+          if (codes.off) codes.off.hidden = shown !== 'off';
+        }, { signal });
+      }
+      copy?.addEventListener('click', async () => {
+        const text = overrideCommand(argsNow()[shown], appId);
+        const label = copy.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          copy.textContent = copy.dataset.copied ?? label;
+          setTimeout(() => { copy.textContent = label; }, 1500);
+        } catch {
+          // No clipboard (insecure context): the command is on screen to select.
+        }
+      }, { signal });
+    }
+  }
+
+  let notesAC: AbortController | null = null;
+  function initNotes() {
+    notesAC?.abort();
+    notesAC = new AbortController();
+    const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-notes-goto]')) {
+      link.addEventListener('click', (e) => {
+        const row = document.querySelector<HTMLDetailsElement>(`[data-notes-row="${link.dataset.notesGoto}"]`);
+        if (!row) return;
+        e.preventDefault();
+        row.open = true;
+        const target = link.dataset.notesTarget ? document.getElementById(link.dataset.notesTarget) : null;
+        (target ?? row).scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: target ? 'center' : 'nearest' });
+        if (target) {
+          target.classList.add('ring-3', 'ring-emerald-500/25');
+          setTimeout(() => target.classList.remove('ring-3', 'ring-emerald-500/25'), 1200);
+        }
+      }, { signal: notesAC.signal });
+    }
+    for (const box of document.querySelectorAll<HTMLElement>('[data-overrides]')) bindOverrides(box, notesAC.signal);
+    for (const toggle of document.querySelectorAll<HTMLButtonElement>('[data-notes-legend-toggle]')) {
+      const legend = toggle.closest('details')?.querySelector<HTMLElement>('[data-notes-legend]');
+      if (!legend) continue;
+      toggle.addEventListener('click', () => {
+        legend.hidden = !legend.hidden;
+        toggle.setAttribute('aria-expanded', String(!legend.hidden));
+      }, { signal: notesAC.signal });
+    }
+  }
+  document.addEventListener('astro:page-load', initNotes);
+  document.addEventListener('astro:before-swap', () => notesAC?.abort());
+</script>

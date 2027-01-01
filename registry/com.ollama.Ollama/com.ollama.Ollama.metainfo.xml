@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.ollama.Ollama</id>
+  <name>Ollama (CUDA)</name>
+  <summary>Run local language models with NVIDIA CUDA acceleration</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Run language models locally through the command line or connect clients to the HTTP API.</p>
+    <p>The desktop entry and <code>flatpak run com.ollama.Ollama</code> start the server in a terminal at http://127.0.0.1:11434. Keep it running and use another terminal for commands, for example: <code>flatpak run com.ollama.Ollama run smollm2:135m</code>. Stop the server with Ctrl+C. An existing server on that port must be stopped first, or choose another port with OLLAMA_HOST.</p>
+    <p>This package provides the Linux CLI and API server, without a graphical chat window or a background system service. Connect separately installed clients to the local API. Models, keys and CLI history are kept in this app's own .ollama directory, separate from a native Ollama installation.</p>
+    <p>A community package of the unmodified official Ollama Linux amd64 build, including its bundled CUDA backends and CPU fallback. Model downloads have their own licenses.</p>
+  </description>
+  <launchable type="desktop-id">com.ollama.Ollama.desktop</launchable>
+  <url type="homepage">https://ollama.com</url>
+  <url type="vcs-browser">https://github.com/ollama/ollama</url>
+  <url type="help">https://flatpark.org/apps/com.ollama.Ollama/</url>
+  <url type="bugtracker">https://github.com/flatpark/flatpark/issues/new?template=1-bug.yml&amp;title=%5BBug%5D+com.ollama.Ollama%3A+&amp;app=com.ollama.Ollama</url>
+  <developer id="com.ollama"><name>Ollama</name></developer>
+  <provides><binary>ollama</binary></provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.40.26" date="2026-12-24">
+      <description></description>
+    </release>
+    <release version="0.40.25" date="2026-12-19">
+      <description></description>
+    </release>
+    <release version="0.40.24" date="2026-12-17">
+      <description></description>
+    </release>
+    <release version="0.40.23" date="2026-12-14">
+      <description></description>
+    </release>
+    <release version="0.40.22" date="2026-12-05">
+      <description></description>
+    </release>
+    <release version="0.40.21" date="2026-12-04">
+      <description></description>
+    </release>
+    <release version="0.40.19" date="2026-11-26">
+      <description></description>
+    </release>
+    <release version="0.40.18" date="2026-11-24">
+      <description></description>
+    </release>
+    <release version="0.40.17" date="2026-11-10">
+      <description></description>
+    </release><release version="0.40.16" date="2026-11-09"/></releases>
+</component>

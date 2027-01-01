@@ -1,0 +1,50 @@
+id: io.github._0xShug0.AudioCpp.CPU
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: audio-cpp
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # Serve the browser UI on localhost and download model weights.
+  - --share=network
+modules:
+  - name: audio-cpp
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 audio-wrapper /app/bin/audio-cpp
+      - install -Dm755 audio-cli-wrapper /app/bin/audio-cpp-cli
+      - install -Dm644 io.github._0xShug0.AudioCpp.CPU.desktop /app/share/applications/io.github._0xShug0.AudioCpp.CPU.desktop
+      - install -Dm644 io.github._0xShug0.AudioCpp.CPU.metainfo.xml /app/share/metainfo/io.github._0xShug0.AudioCpp.CPU.metainfo.xml
+      - install -Dm644 io.github._0xShug0.AudioCpp.CPU.svg /app/share/icons/hicolor/scalable/apps/io.github._0xShug0.AudioCpp.CPU.svg
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: audio.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/0xShug0/audio.cpp/releases/download/v0.9.10-preview/audio-v0.9.10-preview-bin-ubuntu-x64-cpu-portable.tar.gz
+        sha256: b1ab60359ab20bfd9e0f7cbc2950405fbcdd878c81b8765e07fff6bba340dbaf
+        size: 83219746
+      - type: extra-data
+        filename: audio.tar.gz
+        only-arches:
+          - aarch64
+        url: https://github.com/0xShug0/audio.cpp/releases/download/v0.9.10-preview/audio-v0.9.10-preview-bin-ubuntu-arm64-cpu-portable.tar.gz
+        sha256: 3388a7813fa815331fa8990971f35399d0485384815afabf8d2c33f27b16ad22
+        size: 72982703
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: audio-wrapper
+      - type: file
+        path: audio-cli-wrapper
+      - type: file
+        path: io.github._0xShug0.AudioCpp.CPU.desktop
+      - type: file
+        path: io.github._0xShug0.AudioCpp.CPU.metainfo.xml
+      - type: file
+        path: io.github._0xShug0.AudioCpp.CPU.svg

@@ -3,12 +3,17 @@ name: Markra
 summary: Local-first, AI-native Markdown editor
 website: https://markra.app
 source_url: https://github.com/markrahq/markra
+developer:
+  type: organization
+  github: markrahq
 build:
   manifest: app.markra.Markra.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: Office
+  subcategories: [markdown]
   upstream_approved: true
   tags:
     - Markdown
@@ -20,5 +25,4 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

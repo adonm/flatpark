@@ -1,0 +1,44 @@
+id: nz.mega.MEGAsync
+name: MEGAsync
+summary: Sync your computer with your MEGA cloud drive
+website: https://mega.io/desktop
+source_url: https://github.com/meganz/MEGAsync
+developer:
+  type: organization
+  github: meganz
+build:
+  manifest: nz.mega.MEGAsync.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  source_public: true # https://github.com/meganz/MEGAsync/blob/v7.0.1.0_Linux/LICENCE.md
+  category: Network
+  subcategories: [cloud-storage]
+  upstream_approved: false
+  tags:
+    - MEGA
+    - Sync
+    - Cloud
+    - Backup
+  optional_overrides:
+    - id: removable-drives
+      args: ["--filesystem=/run/media"]
+      detail:
+        en: "Sync files on removable drives mounted under /run/media."
+  known_limitations:
+    - en: "The Nautilus, Dolphin, Nemo and Thunar file-manager extensions are not included."
+    - en: "The in-app Launch at startup switch is unavailable. Use your desktop’s autostart settings instead."
+update:
+  command: ./resolve-update.sh
+  review: "syncs the user's files and bundles Fedora RPM libraries beside upstream's build"
+policy:
+  # The MEGA Limited Code Licence is source-available, not an open-source
+  # licence: it allows review, compilation and non-commercial distribution only.
+  proprietary: true
+  dangerous_permissions:
+    - permission: --filesystem=home
+      reason: >-
+        MEGAsync syncs and backs up folders you choose anywhere in your home
+        directory (~/MEGA by default) and watches them for changes, as a native
+        installation does.

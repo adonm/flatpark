@@ -1,0 +1,61 @@
+id: com.alientechsoftware.notecraft
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: notecraft
+separate-locales: false
+build-options:
+  no-debuginfo: true
+# The official tarball is the editor, the command-line tool, the demo
+# notebook and the voice model. The editor needs glibc 2.39 and loads
+# OpenGL, X11 and Wayland itself. The runtime provides those. Finish-args
+# match upstream's release-bundle manifest. The demo is found next to the
+# binary, under share/notecraft.
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # Record Audio and Dictate (the microphone), as upstream's Flatpak since
+  # AlienTechSoftware/notecraft#903.
+  - --socket=pulseaudio
+  - --filesystem=xdg-documents
+modules:
+  - name: notecraft
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 notecraft /app/bin/notecraft
+      - install -Dm755 notecraft-cli /app/bin/notecraft-cli
+      - install -Dm644 com.alientechsoftware.notecraft.desktop /app/share/applications/com.alientechsoftware.notecraft.desktop
+      - install -Dm644 com.alientechsoftware.notecraft.metainfo.xml /app/share/metainfo/com.alientechsoftware.notecraft.metainfo.xml
+      - install -Dm644 com.alientechsoftware.notecraft.png /app/share/icons/hicolor/512x512/apps/com.alientechsoftware.notecraft.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: notecraft.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/AlienTechSoftware/notecraft/releases/download/v0.0.46/notecraft-0.0.46-linux-x86_64.tar.gz
+        sha256: 6a6ae289e38df72975825e5bf91b8b66dc298121dff9ccf822807df7c924b0d2
+        size: 169508964
+      - type: extra-data
+        filename: notecraft.tar.gz
+        only-arches:
+          - aarch64
+        url: https://github.com/AlienTechSoftware/notecraft/releases/download/v0.0.46/notecraft-0.0.46-linux-aarch64.tar.gz
+        sha256: 5798b10bbcecf1161d0421440eb3a9626d13b3e3719ddfb645354e00eb60adab
+        size: 169706447
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: notecraft
+      - type: file
+        path: notecraft-cli
+      - type: file
+        path: com.alientechsoftware.notecraft.desktop
+      - type: file
+        path: com.alientechsoftware.notecraft.metainfo.xml
+      - type: file
+        path: com.alientechsoftware.notecraft.png

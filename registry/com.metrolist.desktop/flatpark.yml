@@ -1,0 +1,59 @@
+id: com.metrolist.desktop
+name: Metrolist
+summary: Material Design YouTube Music client
+website: https://metrolist.cc
+source_url: https://github.com/MetrolistGroup/Metrolist
+developer:
+  type: organization
+  github: MetrolistGroup
+build:
+  manifest: com.metrolist.desktop.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: AudioVideo
+  subcategories: [music]
+  upstream_approved: true
+  tags:
+    - Music
+    - Player
+    - Streaming
+    - YouTube Music
+    - Compose
+    - Lyrics
+  optional_overrides:
+    - id: interface-scale
+      title:
+        en: Set the interface scale
+        zh-Hans: 手动设置界面缩放
+      detail:
+        en: "Metrolist detects the screen scale with desktop tools such as hyprctl or gsettings, which can't see your desktop's settings from inside the sandbox, so on a HiDPI screen the interface is too small or too large. This sets METROLIST_FORCE_SCALE=2; change the number for another scale."
+        zh-Hans: "Metrolist 通过 hyprctl、gsettings 等桌面工具检测屏幕缩放，而沙盒里这些工具读不到桌面的设置，所以在 HiDPI 屏幕上界面可能过小或过大。这项会设置 METROLIST_FORCE_SCALE=2，要其他比例可自行改数字。"
+      args: ["--env=METROLIST_FORCE_SCALE=2"]
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions:
+    # Upstream #5583.
+    - permission: --filesystem=xdg-run/pipewire-0
+      reason: >-
+        Metrolist plays audio as a native PipeWire client, connecting to
+        PipeWire's own socket; without it, it falls back to a degraded output.
+        The socket also reaches every camera and every other app's audio and
+        video streams, screen shares included, without a portal asking.
+    - permission: --talk-name=org.freedesktop.secrets
+      reason: >-
+        Metrolist keeps the credentials of your signed-in YouTube Music account
+        in the system keyring (GNOME Keyring and other Secret Service keyrings).
+upstream:
+  # Upstream's own Flatpak manifest builds from source; this package pins the
+  # official AppImage as extra-data, so module names differ on purpose. The
+  # diff keeps the permissions in step.
+  manifest: flatpak/com.metrolist.desktop.yaml
+  accept_missing_modules:
+    # Upstream compiles the app with a JDK module; the official AppImage
+    # pinned here is already compiled (a GraalVM native image since 14.1.0,
+    # a jpackage image with its own Java runtime before).
+    - openjdk

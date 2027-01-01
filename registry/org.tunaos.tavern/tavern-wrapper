@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs the vendor's own Python program from the AppImage tree apply_extra
+# unpacked, on the runtime's Python, GTK 4 and libadwaita. The AppImage's
+# AppRun is not used: its GTK hook forces GDK_BACKEND=x11 and the bundled GTK.
+# Its data directories are set in the manifest.
+exec python3 /app/extra/tavern/usr/bin/tavern "$@"

@@ -1,0 +1,28 @@
+id: com.xkoji.altair
+name: Altair GraphQL Client
+summary: Feature-rich GraphQL client for debugging queries and APIs
+website: https://altairgraphql.dev
+source_url: https://github.com/altair-graphql/altair
+developer:
+  type: organization
+  github: altair-graphql
+build:
+  manifest: com.xkoji.altair.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: Development
+  subcategories: [api-clients]
+  upstream_approved: false
+  tags:
+    - GraphQL
+    - API
+    - HTTP
+    - Developer
+    - Electron
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions: []

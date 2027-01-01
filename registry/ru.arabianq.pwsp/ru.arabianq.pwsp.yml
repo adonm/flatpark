@@ -1,0 +1,85 @@
+id: ru.arabianq.pwsp
+# The freedesktop base: the payload is three Rust binaries that link only
+# libpipewire, libasound, OpenSSL and libc, all of which the runtime provides.
+# The GUI is egui on glow, with X11 and Wayland loaded at run time.
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: pwsp
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # The GUI is egui on glow: Wayland where there is one, X11 otherwise, and
+  # the GPU for rendering.
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # The daemon creates the virtual microphone and links nodes in the PipeWire
+  # graph through the default socket (pw_context_connect), which only this
+  # grant provides; it is declared under policy.dangerous_permissions. Playback
+  # to the user's speakers and to the virtual microphone uses the same socket.
+  - --filesystem=xdg-run/pipewire-0
+  # The PulseAudio socket, and the daemon's runtime directories shared with
+  # the host, as upstream's manifest.
+  - --socket=pulseaudio
+  - --filesystem=xdg-run/pwsp:create
+  - --filesystem=xdg-run/app/ru.arabianq.pwsp:create
+  # FLATPARK_DROP: Write access to all of home can change shell startup files,
+  # a way out of the sandbox. Sounds outside Music/PWSP are added through the
+  # file chooser.
+  # - --filesystem=home
+  # The folder PWSP creates and watches by default is Music/PWSP. Folders
+  # added with the file chooser need no grant.
+  # FLATPARK_ADD: Not in upstream's manifest; it holds the default sound
+  # folder.
+  - --filesystem=xdg-music
+  # `soundpad://sound/url/<address>` links hand the GUI an address to download
+  # into Music/PWSP, which is the only thing the network is used for.
+  # FLATPARK_ADD: Upstream dropped the grant in its Flathub preparation
+  # (d4d16f6, #64).
+  - --share=network
+  # Global hotkeys go through the GlobalShortcuts portal since v1.20.0, and
+  # upstream dropped --device=all with it. The evdev fallback, for desktops
+  # without that portal, needs the input devices back by override; the
+  # metainfo description says how.
+  # Portals are always reachable; listed as upstream's manifest does.
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --talk-name=org.freedesktop.portal.Documents
+modules:
+  - name: pwsp
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 pwsp-wrapper /app/bin/pwsp
+      - install -Dm644 ru.arabianq.pwsp.desktop /app/share/applications/ru.arabianq.pwsp.desktop
+      - install -Dm644 ru.arabianq.pwsp.metainfo.xml /app/share/metainfo/ru.arabianq.pwsp.metainfo.xml
+      - install -Dm644 ru.arabianq.pwsp.svg /app/share/icons/hicolor/scalable/apps/ru.arabianq.pwsp.svg
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: pwsp.zip
+        only-arches:
+          - x86_64
+        url: https://github.com/arabianq/pipewire-soundpad/releases/download/v1.20.0/pwsp-v1.20.0-linux-x64.zip
+        sha256: c46c120d560ab80cb58f79716a2fbdd424b9cb783c6c36b36718ff60e11838a3
+        size: 6030156
+      - type: extra-data
+        filename: pwsp.zip
+        only-arches:
+          - aarch64
+        url: https://github.com/arabianq/pipewire-soundpad/releases/download/v1.20.0/pwsp-v1.20.0-linux-arm64.zip
+        sha256: 554de1cf2fcc1934a115f411d8698455b1e2b9d287dbed07f84e8acfe1ac8af9
+        size: 5732875
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: pwsp-wrapper
+      - type: file
+        path: ru.arabianq.pwsp.desktop
+      - type: file
+        path: ru.arabianq.pwsp.metainfo.xml
+      - type: file
+        path: ru.arabianq.pwsp.svg

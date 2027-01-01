@@ -3,10 +3,14 @@ name: DiscordChatExporter
 summary: Export Discord chat logs to a file
 website: https://github.com/Tyrrrz/DiscordChatExporter
 source_url: https://github.com/Tyrrrz/DiscordChatExporter
+developer:
+  type: person
+  github: Tyrrrz
 build:
   manifest: me.tyrrrz.DiscordChatExporter.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: Utility
   upstream_approved: true
@@ -20,5 +24,4 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

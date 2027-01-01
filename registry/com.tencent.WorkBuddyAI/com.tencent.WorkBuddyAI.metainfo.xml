@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.tencent.WorkBuddyAI</id>
+  <name>WorkBuddy Intl</name>
+  <summary>Tencent's AI agent desktop workspace (Intl)</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary=https://www.workbuddy.ai/</project_license>
+  <developer id="com.tencent">
+    <name>Tencent</name>
+  </developer>
+  <url type="homepage">https://www.workbuddy.ai/</url>
+  <url type="bugtracker">https://github.com/flatpark/flatpark/issues/new?template=1-bug.yml&amp;title=%5BBug%5D+com.tencent.WorkBuddyAI%3A+&amp;app=com.tencent.WorkBuddyAI</url>
+  <url type="help">https://flatpark.org/apps/com.tencent.WorkBuddyAI/</url>
+  <url type="download">https://www.workbuddy.ai/</url>
+  <description>
+    <p>WorkBuddy is Tencent's AI agent workspace for office work. You describe a task in your own words; it breaks the task down, plans the steps and carries them out on your machine, then hands back a finished artifact rather than a chat reply. Several agents can work in parallel, and it ships its own Node and Python runtimes so its tools run without anything installed on the host.</p>
+    <ul>
+      <li>Draft documents, spreadsheets and slide decks from a description.</li>
+      <li>Pull a dataset apart and return an analysis with charts.</li>
+      <li>Chain several agents across the steps of one longer task.</li>
+      <li>Extend it with skills, connectors and MCP servers from its marketplace.</li>
+    </ul>
+    <p>This is the Intl build from workbuddy.ai: every AI feature requires signing in with a workbuddy.ai account; the app itself is free to install. Accounts from the China site, workbuddy.cn, sign in with the CN build instead, WorkBuddy CN (<code>com.tencent.WorkBuddy</code>). The two are separate apps and can be installed side by side.</p>
+    <p>This is a community package of WorkBuddy Intl, maintained independently and unaffiliated with Tencent. It repackages the official upstream Linux Debian build unmodified.</p>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Configure your WorkBuddy Intl workspace and preferences</caption>
+      <image>https://download.codebuddy.ai/web/docs/2601b23c320920af423a274fc63da540f3e7bf6a/docs/static/aab635a8b74f11f1a120525400a31896.CEsqUVXq.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Office</category>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>ai</keyword>
+    <keyword>agent</keyword>
+    <keyword>office</keyword>
+    <keyword>automation</keyword>
+    <keyword>assistant</keyword>
+    <keyword>workbuddy</keyword>
+    <keyword>tencent</keyword>
+  </keywords>
+  <branding>
+    <color type="primary">#1f6feb</color>
+  </branding>
+  <recommends>
+    <display_length compare="ge">1024</display_length>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </recommends>
+  <provides>
+    <binary>workbuddyai</binary>
+    <mediatype>x-scheme-handler/workbuddy-ai</mediatype>
+  </provides>
+  <launchable type="desktop-id">com.tencent.WorkBuddyAI.desktop</launchable>
+  <releases>
+    <release version="5.7.6.40488862-3e43260f" date="2026-10-05">
+      <description></description>
+    </release>
+  </releases>
+</component>

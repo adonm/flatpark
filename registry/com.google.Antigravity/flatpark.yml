@@ -6,15 +6,43 @@ build:
   manifest: com.google.Antigravity.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: AI
+  subcategories: [coding-agents]
   tags:
     - Development
     - AI
+    - Coding
+  optional_overrides:
+    - id: host-integration
+      title:
+        en: Host command execution
+        zh-Hans: 在宿主机上执行命令
+      detail:
+        en: "Lets the app run commands on the host with your user privileges."
+        zh-Hans: "让应用以你的用户权限在宿主机上运行命令。"
+      args: ["--talk-name=org.freedesktop.Flatpak"]
+    - id: host-ssh-keys
+      title:
+        en: Host SSH keys
+        zh-Hans: 使用主机 SSH 密钥
+      detail:
+        en: "Gives the agents read-only access to the keys and config in ~/.ssh on your system."
+        zh-Hans: "让智能体以只读方式使用宿主机 ~/.ssh 里的密钥和配置。"
+      args: ["--filesystem=~/.ssh:ro"]
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: true
-  extra_data_first: true
   dangerous_permissions:
-    - --filesystem=home
+    - permission: --filesystem=home
+      reason: >-
+        The agents read and write the projects you point them at, wherever they
+        are, and Antigravity keeps its own state in ~/.gemini. Read-write access
+        to your whole home folder, SSH keys and shell startup files included.
+    - permission: --talk-name=org.freedesktop.secrets
+      reason: >-
+        Antigravity is an Electron app: it keeps your Google sign-in in the
+        system keyring (GNOME Keyring and other Secret Service keyrings), using
+        Electron's safeStorage.

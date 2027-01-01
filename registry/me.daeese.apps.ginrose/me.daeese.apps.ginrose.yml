@@ -1,0 +1,85 @@
+id: me.daeese.apps.ginrose
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: ginrose
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # Setup downloads the Roblox client from Roblox's CDN, and playing connects
+  # to Roblox's servers. The optional server-location notice asks ipinfo.io.
+  - --share=network
+  - --share=ipc
+  # The launcher is GTK 4 / libadwaita; the Roblox window is drawn by Rosemary
+  # (SDL 3), which uses Wayland or X11 and renders through Vulkan.
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Game sound and the microphone for voice chat.
+  - --socket=pulseaudio
+  # Gamepads: Roblox supports controllers, and the game runs inside this
+  # sandbox. --device=input exposes /dev/input only (Flatpak 1.15.6 or later).
+  - --device=input
+  - --require-version=1.16.0
+  # Not granted; documented as overrides in the metainfo: Discord Rich
+  # Presence, which needs Discord's local socket.
+modules:
+  - name: ginrose
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      # The downloads are unpacked into /app/extra at install time. The wrapper
+      # starts the launcher from there, and the link points at the Rosemary
+      # apply_extra.sh puts there: Ginrose's Flatpak mode starts the Rosemary at
+      # /app/bin/rosemary and no other.
+      - install -Dm755 ginrose-wrapper /app/bin/ginrose
+      - ln -s /app/extra/rosemary /app/bin/rosemary
+      - install -Dm644 me.daeese.apps.ginrose.desktop /app/share/applications/me.daeese.apps.ginrose.desktop
+      # The entry that opens roblox.com's Play buttons (roblox-player: links).
+      - install -Dm644 me.daeese.apps.ginrose.player.desktop /app/share/applications/me.daeese.apps.ginrose.player.desktop
+      - install -Dm644 me.daeese.apps.ginrose.metainfo.xml /app/share/metainfo/me.daeese.apps.ginrose.metainfo.xml
+      - install -Dm644 me.daeese.apps.ginrose.png /app/share/icons/hicolor/512x512/apps/me.daeese.apps.ginrose.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: ginrose.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/nunreasonable/ginrose/releases/download/v26.1.6.0/ginrose-26.1.6.0-x86_64.tar.gz
+        sha256: ea12f173f24737cfb71aa9d2032f56fb06aaad88290e625340b94b9f093dbc2b
+        size: 7163425
+      - type: extra-data
+        filename: rosemary
+        only-arches:
+          - x86_64
+        url: https://github.com/nunreasonable/ginrose/releases/download/v26.1.6.0/rosemary-ginrose-x86_64
+        sha256: f36accc0c63f7932601bce4d51e2e0f8dc9ba0b0e6353361b15623d1b27c682f
+        size: 39365016
+      - type: extra-data
+        filename: ginrose.tar.gz
+        only-arches:
+          - aarch64
+        url: https://github.com/nunreasonable/ginrose/releases/download/v26.1.6.0/ginrose-26.1.6.0-aarch64.tar.gz
+        sha256: 59173b0135fa7245c7da2e23152e0cb48f690c1ad9f68527097606741fb3e1e8
+        size: 6976721
+      - type: extra-data
+        filename: rosemary
+        only-arches:
+          - aarch64
+        url: https://github.com/nunreasonable/ginrose/releases/download/v26.1.6.0/rosemary-ginrose-aarch64
+        sha256: f2b5b815497db2488e74ab4e50a5e56f64942e8a1eec24fec9b4519e8bda7378
+        size: 34387144
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: ginrose-wrapper
+      - type: file
+        path: me.daeese.apps.ginrose.desktop
+      - type: file
+        path: me.daeese.apps.ginrose.player.desktop
+      - type: file
+        path: me.daeese.apps.ginrose.metainfo.xml
+      - type: file
+        path: me.daeese.apps.ginrose.png

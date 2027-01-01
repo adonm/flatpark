@@ -9,6 +9,7 @@ build:
   mode: extra-data
 catalog:
   category: Office
+  subcategories: [notes]
   upstream_approved: false
   tags:
     - Markdown
@@ -20,5 +21,4 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

@@ -1,0 +1,57 @@
+id: ly.anoma.Darkline
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: darkline-desktop
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # The window: native Wayland, X11 only in an X11 session.
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # On-demand OCR model downloads, update notices and network scanners.
+  - --share=network
+  # No filesystem grant: documents arrive through the file chooser and
+  # document portals.
+modules:
+  - name: darkline
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 darkline-desktop-wrapper /app/bin/darkline-desktop
+      - install -Dm755 darkline-wrapper /app/bin/darkline
+      - install -Dm644 ly.anoma.Darkline.desktop /app/share/applications/ly.anoma.Darkline.desktop
+      - install -Dm644 ly.anoma.Darkline.metainfo.xml /app/share/metainfo/ly.anoma.Darkline.metainfo.xml
+      - install -Dm644 ly.anoma.Darkline.svg /app/share/icons/hicolor/scalable/apps/ly.anoma.Darkline.svg
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: darkline.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/anomalyco/darkline/releases/download/v1.10.2/darkline-1.10.2-linux-x64.tar.gz
+        sha256: cf7b90781caca0b36d305bc08bfe4ad3a16047c6c0800718acff02d2fd390908
+        size: 102453586
+      - type: extra-data
+        filename: darkline.tar.gz
+        only-arches:
+          - aarch64
+        url: https://github.com/anomalyco/darkline/releases/download/v1.10.2/darkline-1.10.2-linux-arm64.tar.gz
+        sha256: 1720ece2769fd796aeb8b3353e5c0c2e86cb777c26a80d5cda91e504e20b72ea
+        size: 100764750
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: darkline-desktop-wrapper
+      - type: file
+        path: darkline-wrapper
+      - type: file
+        path: ly.anoma.Darkline.desktop
+      - type: file
+        path: ly.anoma.Darkline.metainfo.xml
+      - type: file
+        path: ly.anoma.Darkline.svg

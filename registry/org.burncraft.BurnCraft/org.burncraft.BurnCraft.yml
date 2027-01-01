@@ -1,0 +1,69 @@
+id: org.burncraft.BurnCraft
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: burncraft
+separate-locales: false
+build-options:
+  no-debuginfo: true
+# egui draws with OpenGL and loads GL, EGL, X11 and Wayland itself. The
+# binary needs glibc from the runtime.
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --device=all          # USB / serial lasers
+  # An AI outline service, and a Ruida controller on the network.
+  - --share=network       # optional AI outline services
+  # Since v0.2.0 the AI key is kept in the Secret Service keyring; without it
+  # the key stays in the settings file and BurnCraft says so.
+  - --talk-name=org.freedesktop.secrets
+  - --filesystem=xdg-documents
+  - --filesystem=xdg-download
+  - --filesystem=xdg-pictures
+modules:
+  - name: burncraft
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 burncraft-wrapper /app/bin/burncraft
+      - install -Dm644 org.burncraft.BurnCraft.desktop /app/share/applications/org.burncraft.BurnCraft.desktop
+      - install -Dm644 org.burncraft.BurnCraft.metainfo.xml /app/share/metainfo/org.burncraft.BurnCraft.metainfo.xml
+      - install -Dm644 org.burncraft.BurnCraft.mime.xml /app/share/mime/packages/org.burncraft.BurnCraft.xml
+      - install -Dm644 org.burncraft.BurnCraft.svg /app/share/icons/hicolor/scalable/apps/org.burncraft.BurnCraft.svg
+      - install -Dm644 org.burncraft.BurnCraft.png /app/share/icons/hicolor/512x512/apps/org.burncraft.BurnCraft.png
+      - install -Dm644 org.burncraft.BurnCraft-256.png /app/share/icons/hicolor/256x256/apps/org.burncraft.BurnCraft.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: burncraft.tar.gz
+        only-arches:
+          - x86_64
+        url: https://github.com/amruthwo/BurnCraft/releases/download/v0.2.0/burncraft-0.2.0-linux-x86_64.tar.gz
+        sha256: b7464bbd3553b8e28d57f7b7029478873dc6562be60d45c721ef4c622e5af3d0
+        size: 12692781
+      - type: extra-data
+        filename: burncraft.tar.gz
+        only-arches:
+          - aarch64
+        url: https://github.com/amruthwo/BurnCraft/releases/download/v0.2.0/burncraft-0.2.0-linux-arm64.tar.gz
+        sha256: 0a4b1efe1cc4757d54bc584cb05000a30c8b96a5a902920f0df0890f763bcf84
+        size: 12806126
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: burncraft-wrapper
+      - type: file
+        path: org.burncraft.BurnCraft.desktop
+      - type: file
+        path: org.burncraft.BurnCraft.metainfo.xml
+      - type: file
+        path: org.burncraft.BurnCraft.mime.xml
+      - type: file
+        path: org.burncraft.BurnCraft.svg
+      - type: file
+        path: org.burncraft.BurnCraft.png
+      - type: file
+        path: org.burncraft.BurnCraft-256.png

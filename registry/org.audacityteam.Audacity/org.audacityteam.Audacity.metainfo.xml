@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.audacityteam.Audacity</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Audacity</name>
+  <summary>Record, edit and mix audio with Audacity 4</summary>
+  <developer id="org.audacityteam"><name>Muse Group</name></developer>
+  <description>
+    <p>Record audio, edit and mix multiple tracks, apply effects and export your recordings to common audio formats.</p>
+    <p>This community package downloads the official Audacity 4 AppImage unmodified at install time. It follows upstream releases; the community Flathub package currently provides Audacity 3.</p>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The project page with recent projects</caption>
+      <image>https://www.audacityteam.org/_astro/Project_page.D35Jg12g_24ld71.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>The Compressor effect window</caption>
+      <image>https://www.audacityteam.org/effects/Compressor.webp</image>
+    </screenshot>
+  </screenshots>
+  <launchable type="desktop-id">org.audacityteam.Audacity.desktop</launchable>
+  <url type="vcs-browser">https://github.com/audacity/audacity</url>
+  <url type="homepage">https://www.audacityteam.org/</url>
+  <url type="bugtracker">https://github.com/flatpark/flatpark/issues/new?template=1-bug.yml&amp;title=%5BBug%5D+org.audacityteam.Audacity%3A+&amp;app=org.audacityteam.Audacity</url>
+  <url type="help">https://flatpark.org/apps/org.audacityteam.Audacity/</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="4.0.2" date="2026-11-02">
+      <url type="details">https://github.com/audacity/audacity/releases/tag/Audacity-4.0.2</url>
+      <description></description>
+    </release>
+    <release version="4.0.1" date="2026-09-30">
+      <url>https://github.com/audacity/audacity/releases/tag/Audacity-4.0.1</url>
+    </release>
+  </releases>
+</component>

@@ -2,9 +2,13 @@
 import Base from '../../../layouts/Base.astro';
 import Topbar from '../../../components/Topbar.astro';
 import AppCard from '../../../components/AppCard.astro';
-import { loadApps, loadCatalog } from '../../../lib/data.mjs';
+import Icon from '../../../components/Icon.astro';
+import { EXTENSIONS_SECTION, isExtension, loadApps, loadCatalog } from '../../../lib/data.mjs';
+import { jsonForScript } from '../../../lib/json-script.mjs';
 import { localeOnlyPaths } from '../../../i18n/paths.mjs';
-import { getLangFromUrl, useTranslations, sectionLabel } from '../../../i18n';
+import { getLangFromUrl, localizePath, useTranslations, sectionLabel, subsectionLabel } from '../../../i18n';
+import { SUBSECTIONS } from '../../../../../scripts/lib/catalog-sections.mjs';
+import { appClassification, appClassifications } from '../../../../../scripts/lib/app-classification.mjs';
 
 // Same page in every locale; the chrome around it is what differs.
 export const getStaticPaths = localeOnlyPaths;
@@ -13,62 +17,278 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
 const { repo } = loadCatalog();
-const apps = loadApps();
-// Default order: newest listing first, matching the home grid.
-const ordered = [...apps].sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+const apps = loadApps(lang);
+// Default order: most installed, then most upstream stars, then newest
+// listing. Install counts and upstream stars are both optional (the build
+// reads them best-effort), so each order only appears, and can only be the
+// default, when there is something to order by. They are two entries here
+// rather than the home page's switch: this page is for finding an app, and a
+// dropdown already holds every order in one place.
+const hasStats = apps.some((a) => a.stats);
+const hasStars = apps.some((a) => a.upstreamStars);
+const defaultSort = hasStats ? 'installs' : hasStars ? 'stars' : 'added';
+const sortOptions = [
+  ...(hasStats ? [{ value: 'installs', label: t('apps.sort.installs') }] : []),
+  ...(hasStars ? [{ value: 'stars', label: t('apps.sort.stars') }] : []),
+  { value: 'updated', label: t('apps.sort.recent') },
+  { value: 'added', label: t('apps.sort.added') },
+  { value: 'name', label: t('apps.sort.name') },
+];
+// The cards and the payload come in the default order, which the client keeps
+// as is; it sorts only for the other orders. Same tie-break as apps-browse.js.
+const count = (v) => (typeof v === 'number' ? v : -1);
+const byDefault = {
+  installs: (a, b) => count(b.stats?.installs30) - count(a.stats?.installs30) || (a.name || '').localeCompare(b.name || ''),
+  stars: (a, b) => count(b.upstreamStars?.count) - count(a.upstreamStars?.count) || (a.name || '').localeCompare(b.name || ''),
+  added: (a, b) => (b.added || '').localeCompare(a.added || ''),
+}[defaultSort];
+const ordered = [...apps].sort(byDefault);
 
 // Curated sections present in the catalog, with counts, for the sidebar. The
 // slug drives the filter (and stays out of the reader's language); the label is
-// what gets shown, and sorting follows the label so the list reads in
-// alphabetical order in whichever language that is.
+// what gets shown. Biggest first, which reads the same in every language.
+// Extensions are in the grid (the Extensions entry shows them) but stay out of
+// All and of the counts, which are of apps.
+const listed = apps.filter((a) => !isExtension(a));
+const extensionCount = apps.length - listed.length;
+// A section counts the apps listed in it: its own, and those a subcategory of
+// it brings in from another section (docs/packagers/categories.md).
+const sectionsOf = (a) => (a.sections?.length ? a.sections : [a.section || 'utilities']);
 const counts = {};
-for (const a of apps) {
-  const s = a.section || 'utilities';
-  counts[s] = (counts[s] || 0) + 1;
+const subCounts = {};
+for (const a of listed) {
+  for (const s of sectionsOf(a)) counts[s] = (counts[s] || 0) + 1;
+  for (const sub of a.subcategories ?? []) subCounts[sub] = (subCounts[sub] || 0) + 1;
 }
+// Each section's subcategories with apps, biggest first; ties keep the
+// curated order (the sort is stable).
+const subsBySection = {};
+for (const [sub, sec] of Object.entries(SUBSECTIONS)) {
+  if (!subCounts[sub]) continue;
+  (subsBySection[sec] ??= []).push({ slug: sub, n: subCounts[sub], label: subsectionLabel(lang, sub) });
+}
+for (const subs of Object.values(subsBySection)) subs.sort((a, b) => b.n - a.n);
 const sections = Object.entries(counts)
   .map(([slug, n]) => ({ slug, n, label: sectionLabel(lang, slug) }))
-  .sort((a, b) => a.label.localeCompare(b.label, lang));
+  .sort((a, b) => b.n - a.n || a.slug.localeCompare(b.slug));
+
+// SSR the first 24 non-extension cards for instant paint & SEO; stream the
+// rest in 24-card batches on scroll from a compact JSON payload so first-open
+// HTML parsing & initial DOM tree stay light (~85% fewer initial DOM nodes).
+const INITIAL_BATCH = 24;
+const initialCards = ordered.filter((a) => !isExtension(a)).slice(0, INITIAL_BATCH);
+const browseCatalog = ordered.map((a) => ({
+  id: a.id,
+  n: a.name,
+  // The untagged name, only when `n` is a translation: initials need Latin letters.
+  ...(a.defaultName && a.defaultName !== a.name ? { f: a.defaultName } : {}),
+  s: a.summary || '',
+  c: a.section || a.category || 'utilities',
+  // Sections a subcategory adds, and the subcategories: only when there are any.
+  ...(sectionsOf(a).length > 1 ? { x: sectionsOf(a).slice(1) } : {}),
+  ...(a.subcategories?.length ? { b: a.subcategories } : {}),
+  i: a.iconThumb || a.icon || '',
+  a: a.upstreamApproved ? 1 : 0,
+  ...(a.arches?.includes('aarch64') ? { arm: 1 } : {}),
+  l: appClassification(a),
+  u: a.updated || '',
+  d: a.added || '',
+  in: a.stats?.installs30 ?? '',
+  st: a.upstreamStars?.count ?? '',
+}));
 ---
 
-<Base title={t('apps.title', { repo: repo.title })} description={t('apps.meta.description', { count: apps.length, repo: repo.title })}>
+<Base title={t('apps.title', { repo: repo.title })} description={t('apps.meta.description', { count: listed.length, repo: repo.title })} footer="none">
   <Topbar repo={repo} />
   <main class="mx-auto max-w-6xl px-5 py-8">
     <div class="grid gap-8 lg:grid-cols-[220px_1fr]">
-      <!-- category sidebar -->
-      <aside class="lg:sticky lg:top-20 lg:self-start">
-        <p class="px-3 pb-2 text-[11px] font-extrabold tracking-widest text-muted uppercase">{t('apps.sidebar.browse')}</p>
-        <nav class="flex flex-wrap gap-2 lg:flex-col lg:gap-0.5" data-sections>
-          <button class="seg-side is-active" data-section-filter="">
-            <span>{t('apps.sidebar.all')}</span><b>{apps.length}</b>
+      <!-- category sidebar (collapsible dropdown on mobile < lg, sticky rail on lg+) -->
+      <aside class="apps-side lg:sticky lg:top-20 lg:self-start" data-apps-sections>
+        <p class="hidden px-3 pb-2 text-[11px] font-extrabold tracking-widest text-muted uppercase lg:block">{t('apps.sidebar.browse')}</p>
+
+        <div class="overflow-hidden rounded-xl border border-line bg-canvas lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
+          <button
+            type="button"
+            data-apps-cat-toggle
+            aria-expanded="false"
+            class="flex w-full cursor-pointer items-center justify-between gap-3 border-b border-transparent px-4 py-2.5 text-sm font-medium text-ink transition-[background-color,border-color] duration-200 hover:bg-surface/60 aria-expanded:border-line aria-expanded:bg-surface/45 lg:hidden"
+          >
+            <span class="inline-flex min-w-0 items-center gap-2">
+              <Icon name="text-align-start" size={16} strokeWidth={2} class="text-muted" />
+              <span class="text-xs font-medium text-muted">{t('apps.sidebar.browse')}</span>
+              <span class="text-line" aria-hidden="true">/</span>
+              <span data-apps-cat-label class="truncate font-semibold text-ink">{t('apps.sidebar.all')}</span>
+            </span>
+            <Icon
+              name="chevron-down"
+              size={16}
+              strokeWidth={2}
+              data-apps-cat-chev
+              class="text-muted transition-transform duration-240 ease-[cubic-bezier(0.32,0.72,0,1)]"
+            />
           </button>
-          {sections.map((s) => (
-            <button class="seg-side" data-section-filter={s.slug}>
-              <span>{s.label}</span><b>{s.n}</b>
-            </button>
-          ))}
-        </nav>
+
+          <div class="apps-cat-collapse" data-apps-cat-panel>
+            <div class="min-h-0 overflow-hidden">
+              <nav class="grid grid-cols-2 gap-1 p-2 sm:grid-cols-3 lg:flex lg:flex-col lg:gap-0.5 lg:p-0" data-sections>
+                <button class="seg-side is-active" data-section-filter="">
+                  <span>{t('apps.sidebar.all')}</span><b>{listed.length}</b>
+                </button>
+                {sections.map((s) => (
+                  <>
+                    <button class="seg-side" data-section-filter={s.slug}>
+                      <span>{s.label}</span><b>{s.n}</b>
+                    </button>
+                    {/* The picked section opens its subcategories under it (lg+);
+                        narrower screens get the chip row above the grid instead. */}
+                    {subsBySection[s.slug] && (
+                      <div class="side-subs" data-side-subs={s.slug} hidden>
+                        {subsBySection[s.slug].map((sub) => (
+                          <button type="button" class="seg-side-sub" data-sub-filter={sub.slug}>
+                            <span>{sub.label}</span><b>{sub.n}</b>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ))}
+                {extensionCount > 0 && <hr class="my-1.5 hidden border-line lg:block" />}
+                {extensionCount > 0 && (
+                  <button class="seg-side" data-section-filter={EXTENSIONS_SECTION}>
+                    <span>{sectionLabel(lang, EXTENSIONS_SECTION)}</span><b>{extensionCount}</b>
+                  </button>
+                )}
+              </nav>
+            </div>
+          </div>
+        </div>
       </aside>
 
       <!-- catalog -->
       <div>
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h1 class="text-xl font-extrabold tracking-tight">{t('apps.all')}</h1>
-          <select
-            data-sort
-            aria-label={t('apps.sort.label')}
-            class="h-9 rounded-lg border border-line bg-surface px-3 text-sm font-semibold outline-none focus:border-brand"
-          >
-            <option value="added" selected>{t('apps.sort.added')}</option>
-            <option value="updated">{t('apps.sort.recent')}</option>
-            <option value="approved">{t('apps.sort.approved')}</option>
-            <option value="name">{t('apps.sort.name')}</option>
-          </select>
+          <h1 class="text-xl font-extrabold tracking-tight" data-apps-heading data-all={t('apps.all')}>{t('apps.all')}</h1>
+          <!-- Filters and order, side by side: two menus in the same dress.
+               Below sm the row takes the full width and the panels anchor to it
+               (the menus drop `relative`), so they open as a full-width sheet
+               under the buttons instead of spilling off the left edge. -->
+          <div class="relative flex items-center gap-2 max-sm:w-full">
+            <div class="sm:relative max-sm:flex-1" data-dd>
+              <button
+                type="button"
+                data-dd-toggle
+                aria-haspopup="true"
+                aria-expanded="false"
+                class="dd-btn"
+              >
+                <Icon name="funnel" size={15} strokeWidth={2} class="text-muted" />
+                <span>{t('apps.filter.label')}</span>
+                <b class="dd-badge" data-filter-count hidden></b>
+                <Icon name="chevron-down" size={14} strokeWidth={2.2} class="dd-chev text-muted" />
+              </button>
+              <div data-dd-panel aria-hidden="true" inert class="fp-popover dd-panel sm:min-w-60">
+                <div class="fp-popover-clip">
+                  <div class="fp-popover-body p-1.5">
+                    <p class="dd-heading">
+                      <Icon name="scale" size={13} strokeWidth={2} />
+                      {t('detail.row.license')}
+                    </p>
+                    {appClassifications.map((slug) => (
+                      <label class="dd-item">
+                        <input type="checkbox" data-browse-license value={slug} />
+                        <span class="flex-1">{t(`classification.${slug}`)}</span>
+                        <span class="dd-box"><Icon name="check" size={12} strokeWidth={3} /></span>
+                      </label>
+                    ))}
+                    <hr class="dd-sep" />
+                    <label class="dd-item">
+                      <input type="checkbox" data-browse-approved />
+                      <Icon name="shield" size={15} strokeWidth={2} class="text-muted" />
+                      <span class="flex-1">{t('apps.filter.approved')}</span>
+                      <span class="dd-box"><Icon name="check" size={12} strokeWidth={3} /></span>
+                    </label>
+                    <label class="dd-item">
+                      <input type="checkbox" data-browse-arm />
+                      <Icon name="cpu" size={15} strokeWidth={2} class="text-muted" />
+                      <span class="flex-1">{t('apps.filter.arm')}</span>
+                      <span class="dd-box"><Icon name="check" size={12} strokeWidth={3} /></span>
+                    </label>
+                    <hr class="dd-sep" />
+                    <button type="button" data-filter-clear class="dd-clear">{t('apps.filter.clear')}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sm:relative max-sm:flex-1" data-dd data-dd-autoclose>
+              <button
+                type="button"
+                data-dd-toggle
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-label={t('apps.sort.label')}
+                class="dd-btn"
+              >
+                <Icon name="arrow-down-wide-narrow" size={15} strokeWidth={2} class="text-muted" />
+                <span class="min-w-0 truncate" data-sort-label>{sortOptions.find((o) => o.value === defaultSort)?.label}</span>
+                <Icon name="chevron-down" size={14} strokeWidth={2.2} class="dd-chev text-muted" />
+              </button>
+              <div
+                data-dd-panel
+                data-sort
+                data-default-sort={defaultSort}
+                role="menu"
+                aria-hidden="true"
+                inert
+                class="fp-popover dd-panel sm:min-w-56"
+              >
+                <div class="fp-popover-clip">
+                  <div class="fp-popover-body flex flex-col gap-0.5 p-1.5">
+                    {sortOptions.map((o) => (
+                      <button
+                        type="button"
+                        role="menuitemradio"
+                        data-sort-option
+                        value={o.value}
+                        aria-checked={o.value === defaultSort ? 'true' : 'false'}
+                        class="dd-item dd-radio"
+                      >
+                        <span class="flex-1">{o.label}</span>
+                        <Icon name="check" size={14} strokeWidth={2.4} class="dd-tick text-brand" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div data-grid class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-          {ordered.map((app) => <AppCard app={app} />)}
+        <!-- Subcategories of the picked section; hidden until one is picked. -->
+        {Object.entries(subsBySection).map(([sec, subs]) => (
+          <div class="mt-4 flex flex-wrap gap-2 lg:hidden" data-subs={sec} hidden>
+            <button type="button" class="sub-chip is-active" data-sub-filter="">
+              <span>{t('apps.sidebar.all')}</span><b>{counts[sec] ?? 0}</b>
+            </button>
+            {subs.map((s) => (
+              <button type="button" class="sub-chip" data-sub-filter={s.slug}>
+                <span>{s.label}</span><b>{s.n}</b>
+              </button>
+            ))}
+          </div>
+        ))}
+
+        <div
+          data-grid
+          data-browse-grid
+          data-app-base={localizePath('/apps/', lang)}
+          data-approved-label={t('appcard.approved')}
+          class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4"
+        >
+          {initialCards.map((app) => <AppCard app={app} />)}
         </div>
+        <div data-browse-sentinel class="h-px w-full" aria-hidden="true"></div>
+        <script type="application/json" data-browse-catalog set:html={jsonForScript(browseCatalog)}></script>
         <div
           class="mt-6 rounded-2xl border border-dashed border-line p-12 text-center text-muted"
           data-empty
@@ -81,3 +301,115 @@ const sections = Object.entries(counts)
     </div>
   </main>
 </Base>
+
+<script>
+  let appsCatAC: AbortController | null = null;
+
+  function initAppsCatDrawer() {
+    appsCatAC?.abort();
+    appsCatAC = new AbortController();
+    const { signal } = appsCatAC;
+
+    const root = document.querySelector<HTMLElement>('[data-apps-sections]');
+    const toggle = root?.querySelector<HTMLButtonElement>('[data-apps-cat-toggle]');
+    const panel = root?.querySelector<HTMLElement>('[data-apps-cat-panel]');
+    const chev = root?.querySelector<SVGElement>('[data-apps-cat-chev]');
+    if (!root || !toggle || !panel) return;
+
+    let open = panel.classList.contains('is-open');
+    const setOpen = (next: boolean) => {
+      open = next;
+      panel.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
+    };
+
+    toggle.addEventListener('click', () => setOpen(!open), { signal });
+    for (const btn of root.querySelectorAll<HTMLElement>('[data-section-filter]')) {
+      btn.addEventListener(
+        'click',
+        () => setOpen(false),
+        { signal },
+      );
+    }
+  }
+
+  // The Filter and Sort menus: one open at a time; a click outside or Escape
+  // closes it. The Sort menu (data-dd-autoclose) also closes on a pick, the
+  // Filter menu stays open so several boxes can be ticked in one go.
+  let appsMenusAC: AbortController | null = null;
+
+  function initAppsMenus() {
+    appsMenusAC?.abort();
+    appsMenusAC = new AbortController();
+    const { signal } = appsMenusAC;
+
+    const menus = Array.from(document.querySelectorAll<HTMLElement>('[data-dd]'));
+    const parts = (menu: HTMLElement) => ({
+      toggle: menu.querySelector<HTMLButtonElement>('[data-dd-toggle]'),
+      panel: menu.querySelector<HTMLElement>('[data-dd-panel]'),
+    });
+    const setOpen = (menu: HTMLElement, open: boolean) => {
+      const { toggle, panel } = parts(menu);
+      if (!toggle || !panel) return;
+      menu.classList.toggle('is-open', open);
+      panel.classList.toggle('is-open', open);
+      panel.inert = !open;
+      panel.setAttribute('aria-hidden', String(!open));
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    const closeAll = (except?: HTMLElement) => {
+      for (const m of menus) if (m !== except && m.classList.contains('is-open')) setOpen(m, false);
+    };
+
+    for (const menu of menus) {
+      const { toggle, panel } = parts(menu);
+      toggle?.addEventListener(
+        'click',
+        () => {
+          const open = !menu.classList.contains('is-open');
+          closeAll(menu);
+          setOpen(menu, open);
+        },
+        { signal },
+      );
+      if ('ddAutoclose' in menu.dataset) {
+        panel?.addEventListener(
+          'click',
+          (ev) => {
+            if ((ev.target as Element).closest('[data-sort-option]')) {
+              setOpen(menu, false);
+              toggle?.focus();
+            }
+          },
+          { signal },
+        );
+      }
+    }
+    document.addEventListener(
+      'click',
+      (ev) => {
+        if (!(ev.target as Element).closest?.('[data-dd]')) closeAll();
+      },
+      { signal },
+    );
+    document.addEventListener(
+      'keydown',
+      (ev) => {
+        if (ev.key !== 'Escape') return;
+        const open = menus.find((m) => m.classList.contains('is-open'));
+        if (!open) return;
+        setOpen(open, false);
+        parts(open).toggle?.focus();
+      },
+      { signal },
+    );
+  }
+
+  document.addEventListener('astro:page-load', initAppsCatDrawer);
+  document.addEventListener('astro:page-load', initAppsMenus);
+  document.addEventListener('astro:before-swap', () => {
+    appsCatAC?.abort();
+    appsMenusAC?.abort();
+  });
+</script>

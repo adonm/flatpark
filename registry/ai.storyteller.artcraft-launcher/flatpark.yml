@@ -1,0 +1,44 @@
+id: ai.storyteller.artcraft-launcher
+name: ArtCraft Launcher
+summary: Install, update and launch the Craft App Suite
+website: https://getartcraft.com/
+source_url: https://github.com/storytold/craft-launcher
+developer:
+  type: organization
+  github: storytold
+build:
+  manifest: ai.storyteller.artcraft-launcher.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: System
+  subcategories: [software]
+  upstream_approved: false
+  tags:
+    - Launcher
+    - ArtCraft
+  optional_overrides:
+    - id: talk-name-org-freedesktop-flatpak
+      title:
+        en: Install apps on the host
+        zh-Hans: 在宿主机上安装应用
+      detail:
+        en: "Lets the launcher install and start apps on the host. This permits host command execution and access to your home folder."
+        zh-Hans: "让启动器在宿主机上安装并启动应用。这允许在宿主机上执行命令并访问你的主目录。"
+      args: ["--talk-name=org.freedesktop.Flatpak", "--filesystem=home"]
+  known_limitations:
+    - en: "The launcher cannot install or start programs on the host; when that is refused, it unpacks an app's release archive into the sandbox and runs it there."
+      zh-Hans: "启动器不能在宿主机上安装或启动程序；被拒绝时，它会把应用的发布包解压到沙盒里并在沙盒中运行。"
+update:
+  command: ./resolve-update.sh
+upstream:
+  manifest: packaging/linux/flatpak/ai.storyteller.artcraft-launcher.bundle.yml
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --filesystem=xdg-config/autostart:create
+      reason: >-
+        Can create or change desktop entries that run at login. The manifest
+        grants the host autostart directory; its specific use still needs
+        confirmation.

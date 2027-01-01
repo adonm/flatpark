@@ -1,0 +1,4 @@
+#!/bin/sh
+# The GNOME Shell search provider, run the same way as tavern-wrapper; its data
+# directories come from the manifest.
+exec python3 /app/extra/tavern/usr/bin/tavern-search-provider "$@"

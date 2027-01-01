@@ -18,6 +18,7 @@ build:
   mode: extra-data
 catalog:
   category: Office
+  subcategories: [notes]
   tags:
     - Notes
     - Markdown
@@ -25,9 +26,18 @@ catalog:
     - Writing
     - Sync
     - Electron
+  optional_overrides:
+    - id: notes-access
+      args: ["--filesystem=~/Notes"]
+      detail:
+        en: "Make the Notes directory available to UpNote for importing or exporting notes."
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: true
-  extra_data_first: true
-  dangerous_permissions: []
+  dangerous_permissions:
+    - permission: --own-name=org.kde.*
+      reason: >-
+        Registers the tray icon under a dynamic StatusNotifierItem bus name. The
+        wildcard also permits talking to other KDE services, including KWallet
+        and KWin.

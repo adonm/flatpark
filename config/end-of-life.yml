@@ -1,0 +1,105 @@
+# Apps that left FlatPark, and what installed copies are told.
+#
+# A PR that deletes registry/<id>/ adds the id here (CI fails without it). The
+# next publish re-commits every ref of the id with an end-of-life notice
+# (scripts/publish/apply-eol.sh): `flatpak update` prints the reason, and with
+# `rebase` replaces the app with the new id instead (it asks first unless run
+# with -y), whose first run moves ~/.var/app/<id> over. The weekly cleanup keeps
+# the refs for EOL_RETAIN_DAYS (config/flatpark.conf) after `date`, so people
+# who update rarely still see the notice, then deletes them.
+#
+#   id:      the registry id that was removed (an app or a shared extension)
+#   date:    the day it left, YYYY-MM-DD (UTC)
+#   reason:  one line, shown to users as is, followed by the de-listed
+#            apps page's address in parentheses. Say what to do: the install
+#            command of a replacement, or that the app is no longer available.
+#   rebase:  optional. The id that replaces this one *as the same app*
+#            (a rename): flatpak migrates the user's data to it. A different
+#            app that does the same job is not a rebase; name its install
+#            command in `reason` instead.
+#   retain:  optional, `none`: delete the refs at the next cleanup instead of
+#            keeping them (a malicious release, a takedown).
+#
+# Entries stay after their refs are deleted; they are the record of what was
+# end-of-lifed. The human-readable history is docs/reference/delisted.md.
+end-of-life:
+  # Added after the fact (2026-12-31): these renames predate this file and
+  # their refs were already deleted, so they only fold the old id's install
+  # history into the new one (scripts/catalog/rollup-install-stats.mjs).
+  # The ely.zacharyzhang.office.* components became one suite package.
+  - id: ai.storyteller.printcraft
+    date: 2026-10-09
+    rebase: ai.storyteller.pdfcraft
+    reason: "ai.storyteller.printcraft is now ai.storyteller.pdfcraft. Install it: flatpak install flatpark ai.storyteller.pdfcraft"
+  - id: rocks.fastpotify.Fastpotify
+    date: 2026-10-10
+    rebase: rocks.spotifast.Spotifast
+    reason: "rocks.fastpotify.Fastpotify is now rocks.spotifast.Spotifast. Install it: flatpak install flatpark rocks.spotifast.Spotifast"
+  - id: io.github.gloridust.yetease
+    date: 2026-10-24
+    rebase: io.github.gloridust.YetEaseMusic
+    reason: "io.github.gloridust.yetease is now io.github.gloridust.YetEaseMusic. Install it: flatpak install flatpark io.github.gloridust.YetEaseMusic"
+  - id: io.github.francisreboucas.constructcad
+    date: 2026-11-09
+    rebase: io.github.francisreboucas.constructcraft
+    reason: "io.github.francisreboucas.constructcad is now io.github.francisreboucas.constructcraft. Install it: flatpak install flatpark io.github.francisreboucas.constructcraft"
+  - id: com.longbridgeapp.LongbridgePro
+    date: 2026-11-10
+    rebase: com.longbridge.Longbridge
+    reason: "com.longbridgeapp.LongbridgePro is now com.longbridge.Longbridge. Install it: flatpak install flatpark com.longbridge.Longbridge"
+  - id: com.kang.nyaterm.preview
+    date: 2026-11-19
+    rebase: com.kang.nyaterm
+    reason: "com.kang.nyaterm.preview is now com.kang.nyaterm. Install it: flatpak install flatpark com.kang.nyaterm"
+  - id: com.github.zbcoding.Impasto
+    date: 2026-11-23
+    rebase: io.github.zbcoding.Impasto
+    reason: "com.github.zbcoding.Impasto is now io.github.zbcoding.Impasto. Install it: flatpak install flatpark io.github.zbcoding.Impasto"
+  - id: ely.zacharyzhang.office.doc
+    date: 2026-11-26
+    rebase: ely.zacharyzhang.office
+    reason: "ely.zacharyzhang.office.doc is now part of ely.zacharyzhang.office. Install it: flatpak install flatpark ely.zacharyzhang.office"
+  - id: ely.zacharyzhang.office.table
+    date: 2026-11-26
+    rebase: ely.zacharyzhang.office
+    reason: "ely.zacharyzhang.office.table is now part of ely.zacharyzhang.office. Install it: flatpak install flatpark ely.zacharyzhang.office"
+  - id: ely.zacharyzhang.office.show
+    date: 2026-11-26
+    rebase: ely.zacharyzhang.office
+    reason: "ely.zacharyzhang.office.show is now part of ely.zacharyzhang.office. Install it: flatpak install flatpark ely.zacharyzhang.office"
+  - id: ely.zacharyzhang.office.pdf
+    date: 2026-11-26
+    rebase: ely.zacharyzhang.office
+    reason: "ely.zacharyzhang.office.pdf is now part of ely.zacharyzhang.office. Install it: flatpak install flatpark ely.zacharyzhang.office"
+  - id: ely.zacharyzhang.office.mark
+    date: 2026-11-26
+    rebase: ely.zacharyzhang.office
+    reason: "ely.zacharyzhang.office.mark is now part of ely.zacharyzhang.office. Install it: flatpak install flatpark ely.zacharyzhang.office"
+  - id: ely.zacharyzhang.office.tree
+    date: 2026-11-26
+    rebase: ely.zacharyzhang.office
+    reason: "ely.zacharyzhang.office.tree is now part of ely.zacharyzhang.office. Install it: flatpak install flatpark ely.zacharyzhang.office"
+  - id: ely.zacharyzhang.office.mail
+    date: 2026-11-26
+    rebase: ely.zacharyzhang.office
+    reason: "ely.zacharyzhang.office.mail is now part of ely.zacharyzhang.office. Install it: flatpak install flatpark ely.zacharyzhang.office"
+  - id: dev.luminusos.ZapTide
+    date: 2026-12-12
+    rebase: org.luminusos.ZapTide
+    reason: "dev.luminusos.ZapTide is now org.luminusos.ZapTide. Install it: flatpak install flatpark org.luminusos.ZapTide"
+  - id: io.github.d0s1s.BluefinHardening
+    date: 2026-12-20
+    rebase: io.github.d0s1s.ImmutableShield
+    reason: "io.github.d0s1s.BluefinHardening is now io.github.d0s1s.ImmutableShield. Install it: flatpak install flatpark io.github.d0s1s.ImmutableShield"
+  - id: org.videolan.VLCBeta
+    date: 2026-12-12
+    rebase: org.videolan.VLCNightly
+    reason: "VLC Beta is now org.videolan.VLCNightly, which follows VLC's nightly branch whatever its version. Install it: flatpak install flatpark org.videolan.VLCNightly"
+  - id: io.github.fastrizwaan.GoBird
+    date: 2026-12-28
+    rebase: io.github.fastrizwaan.Globe
+    reason: "GoBird is now Globe (io.github.fastrizwaan.Globe), renamed upstream in 0.3.0; flatpak update moves you to it with your data. Or install it: flatpak install flatpark io.github.fastrizwaan.Globe"
+  - id: com.rokartur.rscode
+    date: 2026-12-30
+    rebase: io.github.rokartur.rscode
+    reason: "RSCode is now io.github.rokartur.rscode, the id of upstream's own Flatpak; flatpak update moves you to it with your data. Or install it: flatpak install flatpark io.github.rokartur.rscode"

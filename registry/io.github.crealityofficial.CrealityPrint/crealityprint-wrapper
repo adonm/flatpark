@@ -1,0 +1,54 @@
+#!/bin/sh
+# CrealityPrint's AppDir is staged by apply_extra at /app/extra/creality.
+#
+# The library path is the one the AppImage's own AppRun sets — the AppDir's
+# bin/ and usr/lib/, where the vendor bundles the few libraries it ships —
+# followed by the two this package adds: /app/lib/creality holds a
+# libbz2.so.1.0 link to the runtime's libbz2.so.1 (the binary asks for the
+# Debian-style soname; the library is the same), and /app/extra/deps/lib holds
+# libdeflate from Debian, which neither the AppImage nor the runtime has.
+app=/app/extra/creality
+LD_LIBRARY_PATH="$app/bin:$app/usr/lib:/app/lib/creality:/app/extra/deps/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH
+
+# The two settings below are the ones upstream's own Flatpak entrypoint
+# (flatpak/entrypoint in the CrealityPrint repository) makes for this app id:
+# WebKitGTK's DMA-BUF renderer is turned off under the NVIDIA GL extension
+# (upstream cites gnome-build-meta issue 754), and the locale is pinned to
+# C.UTF-8 (upstream cites BambuStudio issue 3440).
+if grep -q org.freedesktop.Platform.GL.nvidia /.flatpak-info 2>/dev/null; then
+    : "${WEBKIT_DISABLE_DMABUF_RENDERER:=1}"
+    export WEBKIT_DISABLE_DMABUF_RENDERER
+fi
+
+# Fonts. The binary carries its own statically linked FreeType and exports its
+# FT_* entry points, so in this process the runtime's fontconfig can end up
+# handing a face created by one FreeType to the other. That is harmless for
+# ordinary fonts and fatal for variable ones, which crash the app at start or
+# while it draws text (CrealityPrint#629: GNOME's Adwaita Sans). So:
+#
+#   * fonts.conf gives the app only the two static Noto faces staged by
+#     apply_extra, none of the runtime's or the host's fonts.
+#   * fc-cache — the runtime's, which only ever sees the runtime's FreeType —
+#     builds their cache first, so CrealityPrint itself never scans a font
+#     file. With the cache current it returns at once.
+#
+# This replaces a FONTCONFIG_FILE set for all apps, since that is exactly what
+# brings the crash back. To use your own anyway:
+#   flatpak override --user --env=CREALITYPRINT_FONTCONFIG_FILE=/path/to/fonts.conf io.github.crealityofficial.CrealityPrint
+FONTCONFIG_FILE="${CREALITYPRINT_FONTCONFIG_FILE:-/app/share/crealityprint/fonts.conf}"
+export FONTCONFIG_FILE
+fc-cache >/dev/null 2>&1 || true
+
+# fonts.conf picks the Noto Sans CJK face by language, and fontconfig takes the
+# language from LC_ALL, which finish-args pins to C.UTF-8. Give it the interface language
+# instead; a user's FC_LANG wins.
+if [ -z "${FC_LANG:-}" ]; then
+    ui_lang="${LC_MESSAGES:-${LANG:-}}"
+    case "$ui_lang" in
+        "" | C | C.* | POSIX) ;;
+        *) FC_LANG="$ui_lang"; export FC_LANG ;;
+    esac
+fi
+
+exec "$app/bin/CrealityPrint" "$@"

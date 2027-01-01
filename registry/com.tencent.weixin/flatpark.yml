@@ -1,0 +1,76 @@
+id: com.tencent.weixin
+name: Weixin
+summary: Second WeChat client that runs alongside Flathub's WeChat
+website: https://weixin.qq.com/
+source_url: https://linux.weixin.qq.com/
+developer:
+  type: company
+  url: https://www.tencent.com/
+  name: Tencent
+build:
+  manifest: com.tencent.weixin.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  flathub_overlap:
+    flathub_id: com.tencent.WeChat
+    dedupe_recommend: keep-both
+    reason:
+      en: >-
+        The same WeChat client under its own id, so it installs next to
+        Flathub's and signs in to a second account.
+      zh-Hans: >-
+        同一个微信客户端, 用了自己的 id, 可以和 Flathub 版同时安装, 登录第二个账号 (微信双开)。
+  category: Communication
+  subcategories: [chat]
+  tags:
+    - Chat
+    - Messaging
+    - Tencent
+    - WeChat
+    - 微信
+  tested:
+    version: "4.1.13.29"
+    date: 2026-12-31
+    on: [Debian sid Hyprland]
+    results:
+      - feature: {en: Native Wayland window, zh-Hans: Wayland 原生窗口}
+        result: works
+      - feature: {en: Sign-in, zh-Hans: 登录}
+        result: works
+      - feature: {en: Voice calls, zh-Hans: 语音通话}
+        result: works
+      - feature: {en: Video calls, zh-Hans: 视频通话}
+        result: works
+      - feature: {en: Clipboard, zh-Hans: 剪贴板}
+        result: works
+      - feature: {en: Tray icon, zh-Hans: 托盘图标}
+        result: works
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: true
+  dangerous_permissions:
+    - permission: --device=all
+      reason: >-
+        The camera and GPU for voice and video calls. It also exposes every
+        other device node, USB devices included; Flathub's WeChat package grants
+        the same.
+    - permission: --own-name=org.kde.*
+      reason: >-
+        Registers the tray icon under a dynamic StatusNotifierItem bus name. The
+        wildcard also permits talking to other KDE services, including KWallet
+        and KWin.
+
+# What this package does around the vendor's build; shown on the site as the
+# packaging level. See docs/packagers/playbook.md (golden rule 1).
+packaging:
+  - kind: sandbox-off
+    detail:
+      en: "WeChatAppEx, the embedded Chromium behind mini programs and the in-app browser, runs with --no-sandbox: its own namespace sandbox cannot start inside Flatpak, so the Flatpak sandbox is the only boundary. Same as Flathub's com.tencent.WeChat."
+      zh-Hans: "小程序和内置浏览器所用的内嵌 Chromium（WeChatAppEx）以 --no-sandbox 运行：它自己的命名空间沙箱无法在 Flatpak 里启动，因此 Flatpak 沙箱是唯一的边界。与 Flathub 的 com.tencent.WeChat 做法相同。"
+  - kind: file-change
+    detail:
+      en: "At install, WeChatAppEx is renamed to WeChatAppEx.bin and replaced with a link to a small wrapper that adds that --no-sandbox flag."
+      zh-Hans: "安装时把 WeChatAppEx 改名为 WeChatAppEx.bin，原位置换成指向一个小包装脚本的链接，由它加上 --no-sandbox。"

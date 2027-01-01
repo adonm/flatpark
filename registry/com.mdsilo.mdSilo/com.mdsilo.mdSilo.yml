@@ -1,0 +1,78 @@
+id: com.mdsilo.mdSilo
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: mdsilo
+separate-locales: false
+build-options:
+  no-debuginfo: true
+  strip: true
+finish-args:
+  # RSS feeds, podcasts, HTTPS Git sync and publishing.
+  - --share=network
+  # GTK windowing and WebKit rendering; the app has no native clipboard plugin.
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Podcast audio output.
+  - --socket=pulseaudio
+  # Tauri's tray icon registers with the watcher using its unique bus name.
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --filesystem=xdg-run/tray-icon:create
+  # Use WebKit's compositing renderer for the opaque Tauri window. An override
+  # remains available for drivers that require the DMABUF path.
+  - --env=WEBKIT_DISABLE_DMABUF_RENDERER=1
+modules:
+  # Tauri's tray loads AppIndicator dynamically; GNOME does not provide it.
+  - name: ayatana-stack
+    buildsystem: simple
+    build-commands:
+      - cp -a ./. /app/
+    sources:
+      - type: archive
+        only-arches:
+          - x86_64
+        url: https://github.com/flatpark/prebuilt/releases/download/ayatana-v3/ayatana-stack-ayatana-v3-gnome-51-x86_64.tar.xz
+        sha256: 21b02738793af6cd8d3355a1c5008697096b3000c9d2a4d7dfdbc43375a70056
+      - type: archive
+        only-arches:
+          - aarch64
+        url: https://github.com/flatpark/prebuilt/releases/download/ayatana-v3/ayatana-stack-ayatana-v3-gnome-51-aarch64.tar.xz
+        sha256: b9f9cb632dc4456dd3711059df72e4fc92b30f59b688e411ab7c6df9a2bb7c27
+  # On version bumps, verify the upstream Tauri updater is still disabled.
+  - name: mdsilo
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 mdsilo-wrapper /app/bin/mdsilo
+      - install -Dm644 com.mdsilo.mdSilo.desktop /app/share/applications/com.mdsilo.mdSilo.desktop
+      - install -Dm644 com.mdsilo.mdSilo.metainfo.xml /app/share/metainfo/com.mdsilo.mdSilo.metainfo.xml
+      - install -Dm644 com.mdsilo.mdSilo.png /app/share/icons/hicolor/256x256/apps/com.mdsilo.mdSilo.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: mdsilo.deb
+        only-arches:
+          - x86_64
+        url: https://github.com/mdSilo/mdSilo-app/releases/download/mdsilo-v0.8.5/mdsilo_0.8.5_amd64.deb
+        sha256: 596d31c41c62b59752a346c91d60d508fd91728d6189e497289bea77fc693902
+        size: 38658334
+      - type: extra-data
+        filename: mdsilo.deb
+        only-arches:
+          - aarch64
+        url: https://github.com/mdSilo/mdSilo-app/releases/download/mdsilo-v0.8.5/mdsilo_0.8.5_arm64.deb
+        sha256: 16b4a1d9b1e5b35e031d69df88b2f458e055acf7ac9e57040fa0aa7abc1c8e39
+        size: 38131928
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: mdsilo-wrapper
+      - type: file
+        path: com.mdsilo.mdSilo.desktop
+      - type: file
+        path: com.mdsilo.mdSilo.metainfo.xml
+      - type: file
+        path: com.mdsilo.mdSilo.png

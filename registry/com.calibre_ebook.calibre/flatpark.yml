@@ -3,22 +3,54 @@ name: calibre
 summary: The one stop solution to all your e-book needs
 website: https://calibre-ebook.com/
 source_url: https://github.com/kovidgoyal/calibre
+developer:
+  type: person
+  github: kovidgoyal
 build:
   manifest: com.calibre_ebook.calibre.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
+  flathub_overlap:
+    dedupe_recommend: hide-flathub
+    reason:
+      en: >-
+        FlatPark's maintainer uses it daily. Flathub usually merges its update
+        PRs late, so ours picks up calibre's releases sooner. It also grants
+        less than Flathub's --filesystem=host.
+      zh-Hans: >-
+        FlatPark 的维护者日常在用。Flathub 合并升级 PR 通常滞后, 这里的版本跟进 calibre 发布更快。权限也比 Flathub 版的 --filesystem=host 少。
   category: Office
+  subcategories: [reading]
   tags:
     - EBook
     - Library
     - Reader
     - Converter
     - Qt
+    - EPUB
+  optional_overrides:
+    - id: books-access
+      args: ["--filesystem=~/Books"]
+      detail:
+        en: "Open or keep a Calibre library in ~/Books."
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions:
-    - --filesystem=home
+    - permission: --device=all
+      reason: >-
+        Sends books to MTP e-readers (newer Kindles, Boox, iReader and other
+        Android-based readers), which calibre drives over raw USB. Broad access
+        is retained for compatibility with Flatpak before 1.16; it also opens
+        webcams and other devices.
+
+# What this package does around the vendor's build; shown on the site as the
+# packaging level. See docs/packagers/playbook.md (golden rule 1).
+packaging:
+  - kind: seeded-config
+    detail:
+      en: "On first launch, sets the library location to a Calibre folder in your Documents."
+      zh-Hans: "首次启动时把书库位置设为“文档”下的 Calibre 文件夹。"

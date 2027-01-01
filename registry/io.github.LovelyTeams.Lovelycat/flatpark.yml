@@ -1,0 +1,26 @@
+id: io.github.LovelyTeams.Lovelycat
+name: Lovelycat
+summary: Hashcat GUI for recovering passwords from files and hashes
+website: https://github.com/LovelyTeams/Lovelycat
+source_url: https://github.com/LovelyTeams/Lovelycat
+developer:
+  type: organization
+  github: LovelyTeams
+build:
+  manifest: io.github.LovelyTeams.Lovelycat.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  source_public: true # https://github.com/LovelyTeams/Lovelycat/tree/v0.0.2
+  category: Development
+  subcategories: [security-testing]
+  tags:
+    - Hashcat
+    - Passwords
+    - Recovery
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: true
+  dangerous_permissions: []

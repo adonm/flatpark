@@ -1,0 +1,25 @@
+id: io.github.anomalyco.Hex
+name: Hex
+summary: Local voice dictation for your desktop
+website: https://anoma.ly/hex/
+source_url: https://github.com/anomalyco/hex
+developer:
+  type: organization
+  github: anomalyco
+build:
+  manifest: io.github.anomalyco.Hex.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: AI
+  subcategories: [speech]
+  tags: [Dictation, Accessibility, Speech, Speech to Text, Voice Typing]
+  known_limitations:
+    - en: "On Wayland, bind a desktop shortcut to flatpak run io.github.anomalyco.Hex dictation toggle; on GNOME and KDE, paste with Ctrl+V. Launch at login is unavailable."
+update:
+  command: ./resolve-update.sh
+  review: "bundles Debian/RPM/wheel libraries beside upstream's build; a new version can need different ones"
+policy:
+  proprietary: false
+  dangerous_permissions: []

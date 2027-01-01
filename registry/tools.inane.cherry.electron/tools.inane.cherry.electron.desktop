@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Cherry Electron
+Comment=A desktop YouTube Music player (older version)
+Exec=cherry %U
+Terminal=false
+Type=Application
+Icon=tools.inane.cherry.electron
+StartupWMClass=cherry
+Categories=AudioVideo;Audio;Player;
+Keywords=YouTube;Music;Player;

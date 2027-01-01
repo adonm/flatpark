@@ -1,0 +1,45 @@
+id: io.github.leejet.StableDiffusionCpp.VULKAN
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: sd-server
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # Serve the embedded Web UI and HTTP API on loopback.
+  - --share=network
+  # Vulkan compute accesses the render devices through runtime GPU drivers.
+  - --device=dri
+modules:
+  - name: stable-diffusion
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 sd-server-wrapper /app/bin/sd-server
+      - install -Dm755 sd-cli-wrapper /app/bin/sd-cli
+      - install -Dm644 io.github.leejet.StableDiffusionCpp.VULKAN.desktop /app/share/applications/io.github.leejet.StableDiffusionCpp.VULKAN.desktop
+      - install -Dm644 io.github.leejet.StableDiffusionCpp.VULKAN.metainfo.xml /app/share/metainfo/io.github.leejet.StableDiffusionCpp.VULKAN.metainfo.xml
+      - install -Dm644 io.github.leejet.StableDiffusionCpp.VULKAN.png /app/share/icons/hicolor/512x512/apps/io.github.leejet.StableDiffusionCpp.VULKAN.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: sd.zip
+        only-arches:
+          - x86_64
+        url: https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1352-400a530/sd-master-400a530-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip
+        sha256: 62a5d3f3913ec80cda499c2d2bd52e6d2e49eff6aa021dfbb2a5aa2bb8193d61
+        size: 40653433
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: sd-server-wrapper
+      - type: file
+        path: sd-cli-wrapper
+      - type: file
+        path: io.github.leejet.StableDiffusionCpp.VULKAN.desktop
+      - type: file
+        path: io.github.leejet.StableDiffusionCpp.VULKAN.metainfo.xml
+      - type: file
+        path: io.github.leejet.StableDiffusionCpp.VULKAN.png

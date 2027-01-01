@@ -29,9 +29,13 @@ finish-args:
   - --socket=pulseaudio
   # Desktop notifications.
   - --talk-name=org.freedesktop.Notifications
-  # Encrypt the stored account token (Electron safeStorage) via the Secret
-  # Service when a keyring is present.
+  # Encrypt the stored account token (Electron safeStorage) via the system
+  # keyring: the Secret Service, or KWallet on KDE Plasma, where Chromium talks
+  # to kwalletd directly. Upstream's own Flatpak added the same names to fix
+  # sign-ins not persisting (toeverything/AFFiNE#15732, #15751).
   - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.kwalletd5
+  - --talk-name=org.kde.kwalletd6
   # Strip a leaked ELECTRON_RUN_AS_NODE from the sandbox env so the binary — and
   # zypak's spawned child/zygote processes, which the wrapper's own `unset`
   # can't reach — always start as the GUI app rather than as plain Node.
@@ -53,9 +57,16 @@ modules:
         filename: affine.deb
         only-arches:
           - x86_64
-        url: https://github.com/toeverything/AFFiNE/releases/download/v0.27.4/affine-0.27.4-stable-linux-x64.deb
-        sha256: c92c859aa96964d967ac840ccefbee645925dc2aa28cd31f44536c20b883a8d4
-        size: 165771698
+        url: https://github.com/toeverything/AFFiNE/releases/download/v0.27.5/affine-0.27.5-stable-linux-x64.deb
+        sha256: b151748802c6958d1df5f56eebf51cc43cdfefe8507b9f24da3105711cd49b39
+        size: 176573892
+      - type: extra-data
+        filename: affine.deb
+        only-arches:
+          - aarch64
+        url: https://github.com/toeverything/AFFiNE/releases/download/v0.27.5/affine-0.27.5-stable-linux-arm64.deb
+        sha256: 4dadd56e13998e3953c953877e0048c3df2c68ad8d2d8d230484fa4c8edfaf46
+        size: 176198102
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

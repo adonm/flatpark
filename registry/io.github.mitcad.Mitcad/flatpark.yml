@@ -1,0 +1,35 @@
+id: io.github.mitcad.Mitcad
+name: MitCad
+summary: Parametric 3D CAD with a design history
+website: https://mitcad.org
+source_url: https://github.com/mitcad/Mitcad
+developer:
+  type: person
+  github: mitcad
+build:
+  manifest: io.github.mitcad.Mitcad.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64]
+catalog:
+  category: Graphics
+  subcategories: [cad-bim]
+  upstream_approved: false
+  tags:
+    - CAD
+    - 3D
+    - Parametric
+  optional_overrides:
+    - id: share-network
+      title:
+        en: Network and update checks
+        zh-Hans: 网络与更新检查
+      detail:
+        en: "This package works offline and sets MITCAD_NO_UPDATE_CHECK=1, so no update request is made; updates arrive through Flatpak. This grants network access, which Insert › Component from Web needs, and turns the update check back on, including Help › Check for Updates."
+        zh-Hans: "本包可离线使用，并设置了 MITCAD_NO_UPDATE_CHECK=1，因此不会发出任何更新请求；更新通过 Flatpak 送达。打开这项会开放网络访问（“插入 › 从 Web 获取组件”需要），并重新启用更新检查，包括“帮助 › 检查更新”。"
+      args: ["--share=network", "--env=MITCAD_NO_UPDATE_CHECK=0"]
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions: []

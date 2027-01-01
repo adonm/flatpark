@@ -1,0 +1,26 @@
+id: info.gmsh.gmsh
+name: Gmsh
+summary: Generate and visualize finite element meshes
+website: https://gmsh.info/
+source_url: https://gitlab.onelab.info/gmsh/gmsh
+build:
+  manifest: info.gmsh.gmsh.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64]
+catalog:
+  category: Science
+  subcategories: [simulation]
+  tags: [CAD, Finite Elements, Mesh, Simulation]
+  optional_overrides:
+    - id: network-access
+      args: ["--share=network"]
+      detail:
+        en: "Connect to remote ONELAB clients."
+  known_limitations:
+    - en: "External ONELAB solvers and text editors installed on the host cannot run from the sandbox."
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions: []

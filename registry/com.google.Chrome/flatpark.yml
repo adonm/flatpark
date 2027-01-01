@@ -1,0 +1,56 @@
+# FlatPark catalog descriptor for Google Chrome.
+#
+# This repackages Google's official Linux .deb from its apt repository. The
+# browser payload is fetched as extra-data at install time; the manifest and
+# launcher keep the desktop integration and sandbox policy reviewable here.
+# Flathub's third-party com.google.Chrome builds dconf and zypak from
+# source; this one takes the BaseApp's prebuilt zypak and builds nothing.
+id: com.google.Chrome
+name: Google Chrome
+summary: The web browser from Google
+website: https://www.google.com/chrome/
+build:
+  manifest: com.google.Chrome.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  flathub_overlap:
+    dedupe_recommend: hide-flatpark
+    reason:
+      en: >-
+        FlatPark's maintainer uses it daily and minds the disk space an extra
+        runtime takes. Flathub's package is a third party's (not verified) and
+        is usually slow to move to new runtimes; ours moves to the newest
+        runtime as soon as it's out.
+      zh-Hans: >-
+        FlatPark 的维护者日常在用, 介意多一个运行时占用的磁盘空间。Flathub 版由第三方打包 (未验证), 升级运行时通常滞后; 这里的版本会第一时间升级到最新运行时。
+  category: Network
+  subcategories: [browsers]
+  tags:
+    - Web Browser
+    - Chromium
+    - Google
+update:
+  command: ./resolve-update.sh
+  # The version's first number moves on every release, so it is no sign of a
+  # major change here (scripts/update/needs-review.sh).
+  major_review: false
+policy:
+  proprietary: true
+  dangerous_permissions:
+    - permission: --talk-name=org.freedesktop.secrets
+      reason: >-
+        Chrome keeps the key that encrypts your saved passwords and cookies in
+        the system keyring (GNOME Keyring and other Secret Service keyrings). Without it, Chrome falls back to a fixed key
+        anyone can read.
+    - permission: --talk-name=org.kde.kwalletd5
+      reason: >-
+        Chrome keeps the key that encrypts your saved passwords and cookies in
+        the system keyring (KWallet on KDE Plasma 5). Without it, Chrome falls back to a fixed key
+        anyone can read.
+    - permission: --talk-name=org.kde.kwalletd6
+      reason: >-
+        Chrome keeps the key that encrypts your saved passwords and cookies in
+        the system keyring (KWallet on KDE Plasma 6). Without it, Chrome falls back to a fixed key
+        anyone can read.

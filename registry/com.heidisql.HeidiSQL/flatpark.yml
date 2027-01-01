@@ -12,15 +12,20 @@ name: HeidiSQL
 summary: SQL client for MariaDB, MySQL, PostgreSQL, SQL Server and SQLite
 website: https://www.heidisql.com
 source_url: https://github.com/HeidiSQL/HeidiSQL
+developer:
+  type: organization
+  github: HeidiSQL
 build:
   manifest: com.heidisql.HeidiSQL.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: Development
+  subcategories: [databases]
   # Ansgar Becker, HeidiSQL's author and maintainer, approved the listing in
   # flatpark#257 - "It would be ok for me if you release HeidiSQL on Flatpark."
-  # Row in docs/upstream-approvals.md cites the same comment.
+  # Row in docs/reference/upstream-approvals.md cites the same comment.
   upstream_approved: true
   tags:
     - Database
@@ -30,9 +35,26 @@ catalog:
     - PostgreSQL
     - SQL Server
     - SQLite
+    - MSSQL
+  optional_overrides:
+    - id: local-files
+      title:
+        en: Keep a folder reachable
+        zh-Hans: 让文件夹保持可访问
+      detail:
+        en: "Keep a local SQLite database or .sql script reachable across restarts, without picking it in the file-chooser dialog each time."
+        zh-Hans: "让本地 SQLite 数据库或 .sql 脚本在重启后仍可访问，不必每次都在文件选择器里重新选。"
+      input: folders
+    - id: host-ssh-keys
+      title:
+        en: Use your host SSH keys
+        zh-Hans: 使用主机 SSH 密钥
+      detail:
+        en: "Reuse your existing host SSH keys for the SSH-tunnel feature."
+        zh-Hans: "SSH 隧道功能沿用主机上已有的 SSH 密钥。"
+      args: ["--filesystem=~/.ssh:ro"]
 update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

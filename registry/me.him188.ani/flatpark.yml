@@ -1,0 +1,34 @@
+id: me.him188.ani
+name: Animeko
+summary: Anime streaming client with Bangumi sync, torrents and danmaku
+website: https://animeko.org
+source_url: https://github.com/open-ani/animeko
+developer:
+  type: organization
+  github: open-ani
+build:
+  manifest: me.him188.ani.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64]
+catalog:
+  category: AudioVideo
+  subcategories: [video]
+  upstream_approved: false
+  tags:
+    - Anime
+    - Streaming
+    - Video
+    - Danmaku
+    - Torrent
+    - Bangumi
+  optional_overrides:
+    - id: videos-access
+      args: ["--filesystem=xdg-videos"]
+      detail:
+        en: "Save the offline cache in your Videos folder."
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions: []

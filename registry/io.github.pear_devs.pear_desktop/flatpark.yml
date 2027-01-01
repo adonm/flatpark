@@ -1,0 +1,54 @@
+id: io.github.pear_devs.pear_desktop
+name: Pear Desktop
+summary: Desktop music streaming client with a plugin system
+website: https://github.com/pear-devs/pear-desktop
+source_url: https://github.com/pear-devs/pear-desktop
+developer:
+  type: organization
+  github: pear-devs
+build:
+  manifest: io.github.pear_devs.pear_desktop.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: AudioVideo
+  subcategories: [music]
+  tags:
+    - Music
+    - Player
+    - Plugins
+    - Electron
+    - Lyrics
+    - YouTube Music
+    - YouTube
+  optional_overrides:
+    - id: discord-host
+      title:
+        en: Discord rich presence
+        zh-Hans: Discord Rich Presence
+      detail:
+        en: "The Discord rich presence plugin needs Discord's local socket: lets it reach a Discord installed on your system."
+        zh-Hans: "Discord rich presence 插件需要 Discord 的本地套接字：让它连接装在宿主机上的 Discord。"
+      args: ["--filesystem=xdg-run/discord-ipc-0"]
+    - id: download-folder
+      title:
+        en: Save downloads elsewhere
+        zh-Hans: 把下载保存到别处
+      detail:
+        en: "Lets the downloader plugin write to the folders you choose, instead of only your Music directory."
+        zh-Hans: "让下载插件写入你选的文件夹，而不只是「音乐」目录。"
+      input: folders
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions: []
+
+# What this package does around the vendor's build; shown on the site as the
+# packaging level. See docs/packagers/playbook.md (golden rule 1).
+packaging:
+  - kind: seeded-config
+    detail:
+      en: "On first launch, writes a settings file that turns off the in-app updater and the tray icon."
+      zh-Hans: "首次启动时写入一份设置，关闭应用内更新器和托盘图标。"

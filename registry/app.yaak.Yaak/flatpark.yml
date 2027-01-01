@@ -3,12 +3,17 @@ name: Yaak
 summary: Offline, Git-friendly API client for REST, GraphQL, gRPC and WebSocket
 website: https://yaak.app
 source_url: https://github.com/mountain-loop/yaak
+developer:
+  type: organization
+  github: mountain-loop
 build:
   manifest: app.yaak.Yaak.yml
   branch: stable
   mode: extra-data
+  arches: [x86_64, aarch64]
 catalog:
   category: Development
+  subcategories: [api-clients]
   upstream_approved: true
   tags:
     - API
@@ -20,5 +25,4 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: false
-  extra_data_first: true
   dangerous_permissions: []

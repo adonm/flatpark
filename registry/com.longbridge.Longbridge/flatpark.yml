@@ -1,0 +1,32 @@
+id: com.longbridge.Longbridge
+name: Longbridge
+summary: Trading platform
+website: https://longbridge.com/hk/zh-CN/download
+source_url: https://longbridge.com/hk/zh-CN/download
+build:
+  manifest: com.longbridge.Longbridge.yml
+  branch: stable
+  mode: extra-data
+catalog:
+  flathub_overlap:
+    flathub_id: com.longbridgeapp.LongbridgePro
+    dedupe_recommend: hide-flathub
+    reason:
+      en: >-
+        FlatPark's maintainer used to maintain the Flathub package (under
+        Flathub's id), left the Flathub organisation, and now maintains it
+        only here.
+      zh-Hans: >-
+        FlatPark 的维护者原来维护 Flathub 上的这个包 (用的是 Flathub 那边的 id), 离开 Flathub 组织后只在这里维护。
+  category: Finance
+  subcategories: [trading]
+  tags:
+    - Trading
+    - Markets
+    - Investing
+    - Stocks
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: true
+  dangerous_permissions: []

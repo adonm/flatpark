@@ -1,0 +1,37 @@
+#!/bin/bash
+set -eu
+
+# LosOS is a Tauri v2 (WebKitGTK) app, unpacked by apply_extra from
+# upstream's AppImage into /app/extra/losos, the linuxdeploy AppDir kept whole.
+# This starts it the way the AppImage's own AppRun does, so the app runs on the
+# GTK 3 and WebKitGTK 4.1 it bundles rather than on anything from the runtime
+# (why: the comment at the top of the manifest), but leaves out one of the two
+# hooks AppRun sources:
+#
+#   linuxdeploy-plugin-gtk.sh  used. Points GTK_PATH, GTK_DATA_PREFIX,
+#                   GIO_MODULE_DIR, GSETTINGS_SCHEMA_DIR, GDK_PIXBUF_MODULE_FILE
+#                   and XDG_DATA_DIRS into the AppDir and sets GTK_THEME to
+#                   Adwaita, light or dark from the portal's color-scheme.
+#   losos-fallbacks.sh  left out. It looks for a GPU driver only in
+#                   /usr/share/glvnd and /etc/glvnd. The runtime keeps its
+#                   driver in /usr/lib/x86_64-linux-gnu/GL/glvnd, so the hook
+#                   always switched to the AppImage's software renderer and the
+#                   app drew on the CPU. The hook's other two jobs, lending
+#                   libraries and fonts the machine lacks, have nothing to do
+#                   here: the runtime has all of them.
+#
+# Once a release carries a hook that knows the runtime's folder, this can go
+# back to `exec "$APPDIR/AppRun" "$@"`.
+#
+#   AppRun.wrapped  (ELF) puts the AppDir's usr/lib on LD_LIBRARY_PATH and
+#                   usr/bin on PATH, changes into usr/ and runs the Exec= of the
+#                   AppDir's desktop entry. Changing into usr/ is load-bearing:
+#                   the bundled libwebkit2gtk looks for WebKitWebProcess and
+#                   WebKitNetworkProcess at ././/lib/x86_64-linux-gnu/webkit2gtk-4.1,
+#                   relative to the working directory.
+# APPDIR, which the hook reads, is set in the manifest.
+# The hook reads variables that may be unset, as AppRun lets it.
+set +u
+# shellcheck source=/dev/null
+source "$APPDIR/apprun-hooks/linuxdeploy-plugin-gtk.sh"
+exec "$APPDIR/AppRun.wrapped" "$@"

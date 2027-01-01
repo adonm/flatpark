@@ -1,0 +1,59 @@
+id: com.nuvio.media.desktop
+name: Nuvio
+summary: Media library and player for movies and shows from your own sources
+website: https://nuvio.tv
+source_url: https://github.com/NuvioMedia/NuvioDesktop
+developer:
+  type: organization
+  github: NuvioMedia
+build:
+  manifest: com.nuvio.media.desktop.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64]
+catalog:
+  category: AudioVideo
+  subcategories: [video]
+  upstream_approved: false
+  tags:
+    - Video
+    - Player
+    - Streaming
+    - Trakt
+    - Addons
+    - Compose
+  optional_overrides:
+    - id: hidpi-scale
+      title:
+        en: Set the UI scale for HiDPI
+        zh-Hans: 设置 HiDPI 界面缩放
+      detail:
+        en: "Nuvio runs on XWayland and takes its scale from Xft.dpi, so on a HiDPI screen the interface can be too small or too large. This sets Java's UI scale to 2, as an example; change the value in the command if another suits your screen."
+        zh-Hans: "Nuvio 运行在 XWayland 上，缩放取自 Xft.dpi，所以在 HiDPI 屏幕上界面可能过小或过大。这项以 2 为例设置 Java 的界面缩放；如果别的值更适合你的屏幕，请修改命令里的数值。"
+      args: ["--env=JAVA_TOOL_OPTIONS=-Dsun.java2d.uiScale=2"]
+  known_limitations:
+    - en: "Nuvio's own updater is off inside Flatpak; updates arrive through flatpak update."
+      zh-Hans: "Nuvio 自带的更新器在 Flatpak 里是关闭的；更新通过 flatpak update 提供。"
+update:
+  command: ./resolve-update.sh
+# The update sweep fetches this file from source_url's default branch and opens
+# an issue when its finish-args or modules differ. It does not edit this package.
+upstream:
+  manifest: scripts/linux/nuvio-flatpak.yml
+  accept_extra_modules:
+    # libmpv from FlatPark's prebuilt mpv stack; the .deb leaves it to the
+    # system.
+    - mpv-stack
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --device=all
+      reason: >-
+        GPU rendering and mpv's hardware video decoding. It also exposes every
+        other device node, cameras and USB devices included; upstream's own
+        Flatpak grants the same.
+    - permission: --filesystem=xdg-run/pipewire-0
+      reason: >-
+        Granted because upstream's own Flatpak grants it; playback itself goes
+        through the PulseAudio socket. PipeWire's own socket also reaches every
+        camera and other apps' audio and video streams without asking.

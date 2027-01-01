@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+# apply_extra staged MEGA's Fedora build and Fedora's Qt at /app/extra/megasync.
+# Fedora's Qt looks for its plugins and QML modules under /usr/lib64/qt6, and
+# the binary's RUNPATH points at /opt/megasync/lib for MEGA's own FFmpeg;
+# neither exists in the sandbox, so point all three at the staged tree.
+#
+# Settings, the sync database and logs go through the XDG dirs Flatpak
+# redirects under ~/.var/app/nz.mega.MEGAsync.
+root=/app/extra/megasync
+export LD_LIBRARY_PATH="$root/usr/lib64:$root/opt/megasync/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export QT_PLUGIN_PATH="$root/usr/lib64/qt6/plugins"
+export QML_IMPORT_PATH="$root/usr/lib64/qt6/qml"
+exec "$root/usr/bin/megasync" "$@"

@@ -1,0 +1,31 @@
+id: com.filee.app
+name: Filee
+summary: Convert images, documents, media and archives offline
+website: https://filee.sh
+source_url: https://github.com/KnifeLemon/Filee
+developer:
+  type: person
+  github: KnifeLemon
+build:
+  manifest: com.filee.app.yml
+  branch: stable
+  mode: extra-data
+catalog:
+  category: Utility
+  subcategories: [files]
+  tags: [Converter, Images, PDF, Documents, Archives, OCR]
+  known_limitations:
+    - en: "Host file-manager actions and conversions that require LibreOffice or Ghostscript are unavailable."
+  host_setup:
+    - en: "Install the upstream GNOME pointer extension to use the global drag gesture on GNOME Wayland."
+      zh-Hans: "在 GNOME Wayland 中使用全局拖动手势前，请安装上游提供的 GNOME 指针扩展。"
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions: []
+packaging:
+  - kind: seeded-config
+    detail:
+      en: "On first run, converted files are saved to Downloads so files selected through the portal have a persistent output destination, and the in-app update check is turned off because Flatpak handles updates. Existing settings are kept."
+      zh-Hans: "首次运行时将转换结果保存到下载目录，确保通过文件选择器选取的文件有持久保存位置，并关闭应用内更新检查（更新由 Flatpak 负责）；保留现有设置。"

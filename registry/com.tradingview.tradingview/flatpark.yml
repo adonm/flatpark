@@ -2,13 +2,23 @@ id: com.tradingview.tradingview
 name: TradingView
 summary: Where the world charts, chats and trades markets
 website: https://www.tradingview.com
-source_url: https://github.com/flathub/com.tradingview.tradingview
+source_url: https://www.tradingview.com/desktop/
 build:
   manifest: com.tradingview.tradingview.yml
   branch: stable
   mode: extra-data
 catalog:
+  flathub_overlap:
+    dedupe_recommend: hide-flathub
+    reason:
+      en: >-
+        FlatPark's maintainer used to maintain the Flathub package, left the
+        Flathub organisation, and now maintains it only here. As of
+        2026-12-31, Flathub's is still on the 25.08 runtime.
+      zh-Hans: >-
+        FlatPark 的维护者原来维护 Flathub 上的这个包, 离开 Flathub 组织后只在这里维护。截至 2026-12-31, Flathub 版还停在 25.08 运行时。
   category: Finance
+  subcategories: [trading]
   tags:
     - Trading
     - Markets
@@ -18,5 +28,9 @@ update:
   command: ./resolve-update.sh
 policy:
   proprietary: true
-  extra_data_first: true
-  dangerous_permissions: []
+  dangerous_permissions:
+    - permission: --talk-name=org.freedesktop.secrets
+      reason: >-
+        TradingView is an Electron app: it keeps the key that encrypts its
+        stored data, such as your sign-in, in the system keyring (GNOME Keyring
+        and other Secret Service keyrings) through Electron's safeStorage.

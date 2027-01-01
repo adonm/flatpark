@@ -1,0 +1,25 @@
+id: net.energyplus.EnergyPlus
+name: EnergyPlus
+summary: Simulate building energy consumption and water use
+website: https://energyplus.net/
+source_url: https://github.com/NatLabRockies/EnergyPlus
+developer:
+  type: organization
+  github: NatLabRockies
+build:
+  manifest: net.energyplus.EnergyPlus.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  source_public: true # https://github.com/NatLabRockies/EnergyPlus/blob/v26.2.0/LICENSE.txt
+  category: Science
+  subcategories: [simulation]
+  tags: [Buildings, Energy, Simulation, Engineering]
+  known_limitations:
+    - en: "Custom viewer and simulation tools must be available inside the sandbox. Host executable paths cannot be used."
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions: []

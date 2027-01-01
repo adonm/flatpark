@@ -1,0 +1,39 @@
+id: us.dasmat.losos.companion
+name: LosOS
+summary: Desktop app for connecting to a LosOS box
+website: https://losos.dasmat.us/
+source_url: https://github.com/dasmatus/losos
+developer:
+  type: person
+  github: dasmatus
+  url: https://dasmat.us/
+build:
+  manifest: us.dasmat.losos.companion.yml
+  branch: stable
+  mode: extra-data
+catalog:
+  category: Network
+  subcategories: [cloud-storage]
+  upstream_approved: true
+  upstream_issues: https://github.com/dasmatus/losos/issues
+  tags:
+    - LosOS
+    - Cloud
+    - Self-hosted
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions:
+    - permission: --filesystem=home
+      reason: >-
+        The app keeps the person's LosOS Cloud files in sync in a LosOS
+        folder in their home folder, and sets up the losos terminal client
+        by downloading it into ~/.local/bin and running it from there, so
+        the CLI also works in their own terminal. Both need the real home
+        folder, not the sandbox's, so it can read and change files there.
+    - permission: --talk-name=org.freedesktop.secrets
+      reason: >-
+        The app runs secret-tool to look up saved LosOS box records and
+        certificate pins in the desktop Secret Service keyring, so it can read
+        items in an unlocked keyring.

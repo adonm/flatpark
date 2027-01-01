@@ -44,9 +44,10 @@ finish-args:
   # zypak's spawned child/zygote processes, which the wrapper's own `unset`
   # can't reach — always start as the GUI app rather than as plain Node.
   - --unset-env=ELECTRON_RUN_AS_NODE
+  # AI agent app (docs/packagers/permissions.md#ai-agent-apps): the agents in
+  # its team chats work on the user's files at their real paths.
+  - --filesystem=home
   # Deliberately not granted by default:
-  #   --filesystem=home / =host  -> attachments are picked and saved through the
-  #                                 desktop portal, so no directory is needed
   #   --device=all               -> --device=dri covers the GPU alone; the app
   #                                 uses no camera or microphone
   #   --talk-name=org.freedesktop.secrets -> the app does not use safeStorage
@@ -65,9 +66,9 @@ modules:
         filename: cumora-amd64.deb
         only-arches:
           - x86_64
-        url: https://github.com/yetone/cumora-releases/releases/download/v0.18.7/cumora_0.18.7_amd64.deb
-        sha256: 3b648a80f9dbada25a71afbda0ffeb1964bb394ad76b9156b2631113df8779b6
-        size: 109115628
+        url: https://github.com/yetone/cumora-releases/releases/download/v0.22.0/cumora_0.22.0_amd64.deb
+        sha256: 3993c0614667a236afd55ab18de7167dc91c479cc893b9f557b47deeb4e4ce34
+        size: 134938546
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

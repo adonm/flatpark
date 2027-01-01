@@ -1,0 +1,94 @@
+id: io.github.anomalyco.Hex
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: hex
+separate-locales: false
+build-options:
+  no-debuginfo: true
+finish-args:
+  # The window, clipboard and paste on a Wayland desktop.
+  - --socket=wayland
+  # X11 desktops (shortcuts and paste); on GNOME Wayland, which has no
+  # layer-shell, Hex also draws its recording indicator through XWayland. Not
+  # fallback-x11, which would withhold X11 there.
+  - --share=ipc
+  - --socket=x11
+  # Accelerated window rendering and local inference where supported.
+  - --device=dri
+  # First-use speech model downloads.
+  - --share=network
+  # Microphone capture and audio feedback through PulseAudio.
+  - --socket=pulseaudio
+  # Tray menu and desktop notifications.
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --talk-name=org.freedesktop.Notifications
+modules:
+  - name: hex
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 hex-wrapper /app/bin/hex
+      - install -Dm644 io.github.anomalyco.Hex.desktop /app/share/applications/io.github.anomalyco.Hex.desktop
+      - install -Dm644 io.github.anomalyco.Hex.metainfo.xml /app/share/metainfo/io.github.anomalyco.Hex.metainfo.xml
+      - install -Dm644 io.github.anomalyco.Hex.png /app/share/icons/hicolor/512x512/apps/io.github.anomalyco.Hex.png
+    sources:
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: hex.deb
+        only-arches:
+          - x86_64
+        url: https://github.com/anomalyco/hex/releases/download/v3.9.1/hex-3.9.1-linux-x64.deb
+        sha256: 5efbdb767a7fab0c07316f09d6379ee8f064ff2b62a8f57d1e6fdda9e1f73b09
+        size: 58376824
+      - type: extra-data
+        filename: hex.deb
+        only-arches:
+          - aarch64
+        url: https://github.com/anomalyco/hex/releases/download/v3.9.1/hex-3.9.1-linux-arm64.deb
+        sha256: 45e67e84c66a3ac6edbd8a421025f16b08745d559b974fcf6925d5fea8de7bd2
+        size: 54899076
+      # END MANAGED EXTRA-DATA
+      # Every Wayland copy and paste runs wl-copy/wl-paste; wtype sends the paste
+      # keys where the compositor offers sandboxed apps a virtual keyboard
+      # (elsewhere Hex uses the RemoteDesktop portal). Neither is in the runtime.
+      # BEGIN MANAGED DEBIAN trixie main
+      - type: extra-data
+        filename: wl-clipboard.deb
+        only-arches:
+          - x86_64
+        url: https://deb.debian.org/debian/pool/main/w/wl-clipboard/wl-clipboard_2.2.1-2_amd64.deb
+        sha256: 9c655956ef2139fdfb0479b02e09ee92de811f88d1f67c2482091b80b5842792
+        size: 32244
+      - type: extra-data
+        filename: wl-clipboard.deb
+        only-arches:
+          - aarch64
+        url: https://deb.debian.org/debian/pool/main/w/wl-clipboard/wl-clipboard_2.2.1-2_arm64.deb
+        sha256: b7ebeea502ff1d34188ce1ddb15cbe138a3478d5919c495d6a0303b738315d9e
+        size: 31068
+      - type: extra-data
+        filename: wtype.deb
+        only-arches:
+          - x86_64
+        url: https://deb.debian.org/debian/pool/main/w/wtype/wtype_0.4-3_amd64.deb
+        sha256: 242f187a2da3a910fcbf28d4f13d4f6905b1eb2c3c666597dd1e45c4d3258c32
+        size: 9700
+      - type: extra-data
+        filename: wtype.deb
+        only-arches:
+          - aarch64
+        url: https://deb.debian.org/debian/pool/main/w/wtype/wtype_0.4-3+b1_arm64.deb
+        sha256: e2b329dcffdbefebfd9128b4abff9c7965421bf5e4e62e144355816583257705
+        size: 9816
+      # END MANAGED DEBIAN
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: hex-wrapper
+      - type: file
+        path: io.github.anomalyco.Hex.desktop
+      - type: file
+        path: io.github.anomalyco.Hex.metainfo.xml
+      - type: file
+        path: io.github.anomalyco.Hex.png
