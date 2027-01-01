@@ -63,9 +63,9 @@ modules:
         filename: horizon-launcher.tar.gz
         only-arches:
           - x86_64
-        url: https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.176/horizon-launcher-linux-x86_64.tar.gz
-        sha256: 0e548ae5fc3430585a347f524870444dfffa647a4587798d960b47be14dcd026
-        size: 40667024
+        url: https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.179/horizon-launcher-linux-x86_64.tar.gz
+        sha256: 6dcf401d51adc89faac26772cdb9431ab04989f637a7d842f3320f75ab2570a8
+        size: 40660371
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
