@@ -62,6 +62,23 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.0-beta.5" date="2027-01-01">
+      <url type="details">https://github.com/frandavid100/petal/releases/tag/v0.1.0-beta.5</url>
+      <description>
+        <ul>
+          <li>Notes that were missing when opening some old .ppt presentations are now read.</li>
+          <li xml:lang="es">Se leen las notas que faltaban al abrir algunas presentaciones .ppt antiguas.</li>
+          <li>Undoing with a dialog open no longer changes the presentation behind it.</li>
+          <li xml:lang="es">Deshacer con un diálogo abierto ya no cambia la presentación de detrás.</li>
+          <li>Comments in Review open across the whole panel, with the replies as a conversation.</li>
+          <li xml:lang="es">Los comentarios de Revisión se abren a todo el panel, con las respuestas como una conversación.</li>
+          <li>With GNOME’s “Reduce motion”, nothing moves on the slides, not even when presenting. Videos and sounds play as usual.</li>
+          <li xml:lang="es">Con «Reducir movimiento» de GNOME, nada se mueve en las diapositivas, tampoco al presentar. Los vídeos y los sonidos se reproducen como siempre.</li>
+          <li>With a screen reader, bold, italic and underline say whether they are on.</li>
+          <li xml:lang="es">Con un lector de pantalla, la negrita, la cursiva y el subrayado dicen si quedan puestos.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0-beta.1" date="2026-12-31">
       <url type="details">https://github.com/frandavid100/petal/releases/tag/v0.1.0-beta.1</url>
       <description>

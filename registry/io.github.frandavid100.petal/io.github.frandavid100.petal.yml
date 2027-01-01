@@ -47,16 +47,16 @@ modules:
         filename: petal-app.tar.xz
         only-arches:
           - x86_64
-        url: https://github.com/frandavid100/petal/releases/download/v0.1.0-beta.1/Petal-0.1.0-beta.1-flatpark-x86_64.tar.xz
-        sha256: 0178d40568a44c760df3737d29ce6501fd5573abc3f0ae1c4e0992114450d7ae
-        size: 15872076
+        url: https://github.com/frandavid100/petal/releases/download/v0.1.0-beta.5/Petal-0.1.0-beta.5-flatpark-x86_64.tar.xz
+        sha256: 9db6d5ad373d26f7dcc449e01bef079d0e1778c92627700cd92dad3e575d829d
+        size: 15823940
       - type: extra-data
         filename: petal-app.tar.xz
         only-arches:
           - aarch64
-        url: https://github.com/frandavid100/petal/releases/download/v0.1.0-beta.1/Petal-0.1.0-beta.1-flatpark-aarch64.tar.xz
-        sha256: 7961844b09690c54977bdaee836b84f58b833ee664cb19e85235e917a2c95573
-        size: 14208500
+        url: https://github.com/frandavid100/petal/releases/download/v0.1.0-beta.5/Petal-0.1.0-beta.5-flatpark-aarch64.tar.xz
+        sha256: 04e71146049c395137f9f1456485800f843e3f416d6547c55d01122cfd261d74
+        size: 14263984
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh

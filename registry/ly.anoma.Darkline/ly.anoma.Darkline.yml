@@ -32,16 +32,16 @@ modules:
         filename: darkline.tar.gz
         only-arches:
           - x86_64
-        url: https://github.com/anomalyco/darkline/releases/download/v1.10.2/darkline-1.10.2-linux-x64.tar.gz
-        sha256: cf7b90781caca0b36d305bc08bfe4ad3a16047c6c0800718acff02d2fd390908
-        size: 102453586
+        url: https://github.com/anomalyco/darkline/releases/download/v1.10.9/darkline-1.10.9-linux-x64.tar.gz
+        sha256: ba2e84b7335510b3bec0d2cd39eff02c0ac4802d4cce02f3e63baeae421713a8
+        size: 102628541
       - type: extra-data
         filename: darkline.tar.gz
         only-arches:
           - aarch64
-        url: https://github.com/anomalyco/darkline/releases/download/v1.10.2/darkline-1.10.2-linux-arm64.tar.gz
-        sha256: 1720ece2769fd796aeb8b3353e5c0c2e86cb777c26a80d5cda91e504e20b72ea
-        size: 100764750
+        url: https://github.com/anomalyco/darkline/releases/download/v1.10.9/darkline-1.10.9-linux-arm64.tar.gz
+        sha256: 5753b54e16d6f9d9dbebd022f66bb08b394f544ec1e6372aa07018661e6f89fe
+        size: 100879882
       # END MANAGED EXTRA-DATA
       - type: file
         path: apply_extra.sh
